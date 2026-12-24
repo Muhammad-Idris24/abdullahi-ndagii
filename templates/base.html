@@ -16,7 +16,7 @@
     <meta property="og:url" content="{{ site.base_url }}/{{ page_path }}">
     <link rel="canonical" href="{{ site.base_url }}/{{ page_path }}">
   {% endif %}
-  {% set share_image = artist.portrait | default(site.default_share_image) %}
+  {% set share_image = artist.portrait | default(site.default_share_image, true) | default("", true) %}
   {% set share_image_url = share_image if share_image.startswith('https://') or share_image.startswith('http://') else site.base_url ~ '/' ~ share_image %}
   <meta property="og:image" content="{{ share_image_url }}">
   <meta property="og:image:alt" content="{{ page_title }}">

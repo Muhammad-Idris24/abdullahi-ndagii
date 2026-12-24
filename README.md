@@ -1,7 +1,7 @@
 # Abdullahi Ndagi Adamu — Visual Artist Portfolio
 
 A production-ready, static artist portfolio and publishing system for Nigerian visual artist **Abdullahi Ndagi Adamu**.
-Visual-first, fast, accessible, GitHub Pages-compatible, with a Git-based CMS (Decap CMS) and automatic PDF generation.
+Visual-first, fast, accessible, GitHub Pages-compatible, with a Git-based CMS (Pages CMS) and automatic PDF generation.
 
 ---
 
@@ -34,14 +34,12 @@ abdullahi-ndagii/
 │   ├── js/main.js              # Animated intro (social arrivals), nav toggle, scroll state, reveal
 │   └── icons/*.svg
 ├── images/                     # All artwork/portrait/project images
-│   ├── artist/, artworks/, projects/ (recommended convention)
-│   └── uploads/                # Decap CMS upload target
-├── admin/                      # Decap CMS (Netlify CMS rename): browser-based Git CMS
-│   ├── index.html              # Loads decap-cms.js
-│   └── config.yml              # Collections, fields, GitHub backend, media paths
+│   └── artist/, artworks/, projects/ (recommended convention)
+├── .pages.yml                  # Pages CMS config: collections, fields, media paths
+├── admin/index.html            # Redirects /admin/ to the Pages CMS dashboard
 ├── docs/                       # Guides (see docs/)
 │   ├── CONTENT_GUIDE.md        # For the artist: adding/editing content without code
-│   ├── CMS_SETUP.md            # Decap + GitHub OAuth + Cloudflare Worker step-by-step
+│   ├── CMS_SETUP.md            # Pages CMS: connecting, inviting collaborators, changing forms
 │   ├── DEPLOYMENT.md           # GitHub Pages + Actions + custom domain
 │   └── PDF_GUIDE.md            # Design & page-break notes, sizes, fonts, manual generation
 ├── public/                     # Generated output (deployed to GitHub Pages) — do not edit by hand
@@ -54,7 +52,7 @@ abdullahi-ndagii/
 ### Key design choices
 - **Static only.** No server, no database. Everything is generated into `public/` and shipped to GitHub Pages.
 - **Content as data.** Everything (text, metadata, image paths) lives in small JSON files under `content/` so a human (or a CMS) can edit it.
-- **Git-based CMS.** Decap CMS (the FOSS Netlify CMS) edits the JSON files directly via GitHub PR/commits — no third-party SaaS required.
+- **Git-based CMS.** [Pages CMS](https://pagescms.org) edits the JSON files and commits them to GitHub.
 - **PDFs from same content.** PDFs are generated at build time from the *same* content model as the website (print-optimized A3/A4 templates; not screenshots).
 - **GitHub Actions + Pages.** Every push to `main` validates content, renders HTML, regenerates PDFs, and publishes.
 
@@ -64,7 +62,6 @@ abdullahi-ndagii/
 
 ### 1. Requirements
 - Python **3.11+** (for Jinja2 and WeasyPrint).
-- (Optional) Node **18+** if you want to run the Decap CMS local proxy: `npx decap-server`.
 - (Recommended) Python virtualenv/pyenv or `python -m venv .venv`.
 
 ### 2. Install
@@ -105,17 +102,6 @@ cd public && python -m http.server 8080
 cd src && python validate.py
 ```
 
-### 6. (Optional) Run the CMS locally
-Decap CMS provides a local proxy that bypasses OAuth. Useful for testing content editing without deploying the OAuth worker:
-```bash
-# Terminal 1 (static server on port 8081 to match default decap server)
-cd public && python -m http.server 8081
-# Terminal 2 (Decap CMS local proxy)
-npx decap-server
-# Open http://localhost:8081/admin/
-```
-`admin/config.yml` already has `local_backend: true`.
-
 ---
 
 ## Content structure (adding/editing by hand)
@@ -148,7 +134,7 @@ Full non-technical walkthrough: see [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE
 | `/exhibitions.html` | Full exhibition list                              |
 | `/cv.html`          | CV web view + CV PDF download                     |
 | `/contact.html`     | Email, phone, socials, downloads                  |
-| `/admin/`           | Decap CMS content manager                         |
+| `/admin/`           | Redirects to the Pages CMS dashboard              |
 
 PDFs are generated into `public/pdfs/`:
 - `abdullahi-ndagi-adamu-portfolio.pdf` — full A3 print portfolio
@@ -157,18 +143,12 @@ PDFs are generated into `public/pdfs/`:
 
 ---
 
-## CMS usage (Decap CMS)
+## CMS usage (Pages CMS)
 
-`/admin/` provides a clean browser interface for editing content *without touching code*.
-A one-time OAuth setup is required because the CMS needs to commit to GitHub on your behalf.
+Edit content at https://app.pagescms.org/github/Muhammad-Idris24/abdullahi-ndagii/main without touching code.
+The forms are defined in [`.pages.yml`](.pages.yml). Collaborators are invited by email and do not need a GitHub account.
 
-**Short version:**
-1. Create a GitHub OAuth app (Settings → Developer settings).
-2. Deploy the *free* Cloudflare Worker OAuth gateway documented in `docs/CMS_SETUP.md` (copy-paste, ~5 minutes).
-3. Fill `backend.base_url` and `backend.repo` in `admin/config.yml`.
-4. Push to `main`.
-
-Full walkthrough: [`docs/CMS_SETUP.md`](docs/CMS_SETUP.md).
+Setup and maintenance: [`docs/CMS_SETUP.md`](docs/CMS_SETUP.md). Editing guide: [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE.md).
 
 ---
 
@@ -234,7 +214,7 @@ Walkthrough: [`docs/PDF_GUIDE.md`](docs/PDF_GUIDE.md).
 | `pip install weasyprint` fails on Windows / Linux / macOS  | Install system Pango/Cairo (under Local dev → WeasyPrint system dependencies above).          |
 | PDF font looks blurry / missing                            | Google Fonts are loaded from CDN in the print HTML; verify CI has internet access.            |
 | Build fails with 3+ content validation errors              | The error messages tell you which file/field is missing or references a non-existent image.   |
-| Admin /admin says "Failed to load settings" / 404          | Make sure you're serving the built `public/admin/` folder (not repo root).                    |
+| Pages CMS shows no content types                           | Make sure `.pages.yml` is on the branch you have open. See `docs/CMS_SETUP.md`.               |
 | GitHub Pages shows 404                                     | 1) Pages → Source set to "GitHub Actions", 2) Wait 2–3 min for deploy, 3) try `yourname.github.io/repo/`. |
 
 ---
@@ -244,4 +224,4 @@ Walkthrough: [`docs/PDF_GUIDE.md`](docs/PDF_GUIDE.md).
 - Original developer-portfolio template by Muhammad Idris (Muhammad-Idris24.github.io) — data model and build approach repurposed significantly.
 - Site code: © Abdullahi Ndagi Adamu.
 - Artworks, texts, and images: © Abdullahi Ndagi Adamu, all rights reserved.
-- Third-party: Decap CMS (MIT), Jinja2 (BSD-3), WeasyPrint (BSD-3), Cormorant Garamond + Inter (OFL).
+- Third-party: Pages CMS (MIT), Jinja2 (BSD-3), WeasyPrint (BSD-3), Cormorant Garamond + Inter (OFL).

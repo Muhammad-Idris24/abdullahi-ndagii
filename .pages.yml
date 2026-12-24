@@ -1,0 +1,724 @@
+# Pages CMS configuration for the Abdullahi Ndagi Adamu portfolio.
+#
+# Edit content at https://app.pagescms.org (see docs/CMS_SETUP.md).
+# Field reference: https://pagescms.org/docs/configuration/
+#
+# Keep "required" fields here in step with the required lists in src/validate.py:
+# Pages CMS drops blank optional fields when it creates an entry, and the
+# validator stops the deploy when a required field is missing.
+
+media:
+  # "output" has no leading slash on purpose. The templates and validator expect
+  # paths such as "images/artworks/umbra.jpeg".
+  - name: images
+    label: Images
+    input: images
+    output: images
+    extensions: [jpg, jpeg, png, webp]
+    rename: safe
+
+settings:
+  content:
+    # Keep keys that have no form field (e.g. "theme" and "language" in site.json).
+    merge: true
+
+content:
+  - name: artworks
+    label: Artworks
+    type: collection
+    path: content/artworks
+    format: json
+    # {fields.slug} is the slug field below. A bare {slug} would mean the title.
+    filename: "{fields.slug}.json"
+    subfolders: false
+    create:
+      label: New artwork
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, year, series, availability, featured, published, order]
+      sort: [order, year, title]
+      search: [title, slug, series, medium]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: Slug (URL)
+        type: string
+        required: true
+        description: Unique web address name, e.g. genesis-in-chaos. Do not change it once published, or existing links will break.
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: Use lowercase letters, numbers and single hyphens only, e.g. genesis-in-chaos
+      - name: year
+        label: Year
+        type: number
+        required: true
+        options:
+          min: 1900
+          max: 2100
+      - name: medium
+        label: Medium
+        type: string
+        required: true
+        description: e.g. Acrylic on Canvas
+      - name: dimensions
+        label: Dimensions (imperial)
+        type: string
+        required: true
+        description: e.g. 24 x 36 inches
+      - name: dimensions_cm
+        label: Dimensions (cm)
+        type: string
+        description: e.g. 61 x 91 cm
+      - name: image
+        label: Artwork image
+        type: image
+        required: true
+        description: Primary, high-quality image. About 2400 px on the long side is ideal.
+        options:
+          media: images
+          path: images/artworks
+      - name: thumbnail
+        label: Thumbnail
+        type: image
+        description: Optional.
+        options:
+          media: images
+          path: images/artworks
+      - name: description
+        label: Description
+        type: text
+      - name: artist_note
+        label: Artist note
+        type: text
+      - name: series
+        label: Series
+        type: string
+        description: e.g. Witnessed Series. Works with exactly the same series name are shown as related works.
+      - name: project
+        label: Project
+        type: reference
+        description: Links the artwork page to a project page.
+        options:
+          collection: projects
+          value: "{fields.slug}"
+          label: "{fields.title}"
+          search: fields.title,fields.slug
+      - name: availability
+        label: Availability
+        type: select
+        options:
+          values:
+            - value: available
+              label: Available
+            - value: sold
+              label: Sold
+      - name: price_usd
+        label: Price (USD)
+        type: number
+        description: Leave blank to show no price.
+        options:
+          min: 0
+      - name: tags
+        label: Tags
+        type: string
+        list: true
+      - name: featured
+        label: Featured on homepage
+        type: boolean
+        default: false
+      - name: order
+        label: Order
+        type: number
+        required: true
+        default: 99
+        description: Lower numbers appear first.
+      - name: published
+        label: Published
+        type: boolean
+        default: true
+        description: Turn off to hide this work from the website.
+
+  - name: projects
+    label: Projects / Series
+    type: collection
+    path: content/projects
+    format: json
+    filename: "{fields.slug}.json"
+    subfolders: false
+    create:
+      label: New project
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, year, published, order]
+      sort: [order, title]
+      search: [title, slug, summary]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: Slug (URL)
+        type: string
+        required: true
+        description: Unique web address name, e.g. what-we-carry. Do not change it once published, or existing links will break.
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: Use lowercase letters, numbers and single hyphens only, e.g. what-we-carry
+      - name: subtitle
+        label: Subtitle
+        type: string
+      - name: year
+        label: Year / range
+        type: string
+        required: true
+        description: e.g. 2024 — Present
+      - name: summary
+        label: Summary
+        type: text
+        required: true
+        description: One or two short sentences for project cards and lists.
+      - name: project_statement
+        label: Project statement
+        type: text
+      - name: cultural_context
+        label: Cultural / contextual background
+        type: text
+      - name: artist_statement
+        label: Artist statement on this project
+        type: text
+      - name: artworks
+        label: Included artworks
+        type: reference
+        list: true
+        required: true
+        description: Choose at least one artwork. Drag to set the order they appear in.
+        options:
+          collection: artworks
+          value: "{fields.slug}"
+          label: "{fields.title}"
+          search: fields.title,fields.slug
+      - name: featured_image
+        label: Featured / cover image
+        type: image
+        options:
+          media: images
+          path: images/artworks
+      - name: project_images
+        label: Project images (documentation / process)
+        type: object
+        list:
+          collapsible:
+            summary: "{index}. {caption}"
+        fields:
+          - name: src
+            label: Image
+            type: image
+            required: true
+            options:
+              media: images
+          - name: caption
+            label: Caption
+            type: string
+      - name: order
+        label: Order
+        type: number
+        required: true
+        default: 99
+        description: Lower numbers appear first.
+      - name: published
+        label: Published
+        type: boolean
+        default: true
+        description: Turn off to hide this project from the website.
+
+  - name: exhibitions
+    label: Exhibitions
+    type: collection
+    path: content/exhibitions
+    format: json
+    filename: "{fields.slug}.json"
+    subfolders: false
+    create:
+      label: New exhibition
+    operations:
+      rename: false
+    view:
+      primary: title
+      fields: [title, year, city, country, order]
+      sort: [order, year, title]
+      search: [title, slug, city, country, role]
+      default:
+        sort: order
+        order: asc
+    fields:
+      - name: title
+        label: Title
+        type: string
+        required: true
+      - name: slug
+        label: Slug
+        type: string
+        required: true
+        description: Unique short name, e.g. cafe-one-art-exhibition.
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: Use lowercase letters, numbers and single hyphens only, e.g. cafe-one-art-exhibition
+      - name: presenting_organization
+        label: Presenting organization
+        type: string
+      - name: type
+        label: Type
+        type: string
+        description: e.g. Solo Exhibition, Group Exhibition, Anthology, Public Art
+      - name: start_date
+        label: Start date
+        type: date
+        default: ""
+      - name: end_date
+        label: End date
+        type: date
+        default: ""
+      - name: year
+        label: Year
+        type: number
+        required: true
+        options:
+          min: 1900
+          max: 2100
+      - name: city
+        label: City
+        type: string
+        required: true
+      - name: country
+        label: Country
+        type: string
+        required: true
+      - name: role
+        label: Role
+        type: string
+        required: true
+        description: e.g. Participating Artist, Selected Artist
+      - name: artworks_presented
+        label: Artworks presented
+        type: reference
+        list: true
+        options:
+          collection: artworks
+          value: "{fields.slug}"
+          label: "{fields.title}"
+          search: fields.title,fields.slug
+      - name: description
+        label: Description
+        type: text
+      - name: order
+        label: Order
+        type: number
+        required: true
+        default: 99
+        description: Lower numbers appear first.
+      - name: published
+        label: Published
+        type: boolean
+        default: true
+
+  - name: profile
+    label: Artist Profile
+    type: file
+    path: content/artist/profile.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: full_name
+        label: Full name
+        type: string
+        required: true
+      - name: professional_title
+        label: Professional title
+        type: string
+        required: true
+      - name: location
+        label: Location
+        type: string
+        required: true
+      - name: portrait
+        label: Portrait
+        type: image
+        options:
+          media: images
+          path: images/artist
+      - name: biography
+        label: Biography
+        type: text
+        required: true
+      - name: artist_statement
+        label: Artist statement
+        type: text
+        required: true
+      - name: practice
+        label: Practice / mediums
+        type: string
+      - name: areas_of_enquiry
+        label: Areas of enquiry
+        type: string
+        list: true
+      - name: contact
+        label: Contact
+        type: object
+        required: true
+        description: Keep at least an email or a phone number.
+        fields:
+          - name: email
+            label: Email
+            type: string
+          - name: phone
+            label: Phone
+            type: string
+          - name: location
+            label: Location text
+            type: string
+      - name: social_links
+        label: Social links
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: url
+            label: URL
+            type: string
+            required: true
+          - name: handle
+            label: Handle
+            type: string
+          - name: icon
+            label: Icon (SVG path)
+            type: string
+            description: e.g. static/icons/instagram.svg
+
+  - name: cv
+    label: CV
+    type: file
+    path: content/cv/cv.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: education
+        label: Education
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{institution}"
+        fields:
+          - name: id
+            label: ID (slug)
+            type: string
+          - name: institution
+            label: Institution
+            type: string
+            required: true
+          - name: location
+            label: Location
+            type: string
+          - name: url
+            label: URL
+            type: string
+          - name: degrees
+            label: Degrees
+            type: string
+            list: true
+            required: true
+          - name: honors
+            label: Honors
+            type: string
+            list: true
+          - name: graduation_date
+            label: Graduation date
+            type: string
+          - name: start_year
+            label: Start year
+            type: string
+          - name: end_year
+            label: End year
+            type: string
+      - name: residencies
+        label: Residencies
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+          - name: title
+            label: Title / program
+            type: string
+            required: true
+          - name: organization
+            label: Organization
+            type: string
+          - name: location
+            label: Location
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: end_date
+            label: End date
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: awards
+        label: Awards & honors
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: organization
+            label: Organization
+            type: string
+          - name: location
+            label: Location
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: grants
+        label: Grants
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: organization
+            label: Funder / organization
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: amount
+            label: Amount
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: workshops
+        label: Workshops & professional development
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: organizer
+            label: Organizer
+            type: string
+          - name: location
+            label: Location
+            type: string
+          - name: start_date
+            label: Start date
+            type: string
+            description: e.g. 2026-06-24
+          - name: end_date
+            label: End date
+            type: string
+            description: e.g. 2026-06-27
+          - name: certification
+            label: Certification / diploma
+            type: string
+          - name: description
+            label: Notes
+            type: text
+      - name: talks
+        label: Talks & presentations
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: venue
+            label: Venue / event
+            type: string
+          - name: location
+            label: Location
+            type: string
+          - name: date
+            label: Date
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: description
+            label: Description
+            type: text
+      - name: publications
+        label: Publications & anthologies
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{title}"
+        fields:
+          - name: id
+            label: ID
+            type: string
+          - name: title
+            label: Title
+            type: string
+            required: true
+          - name: publisher
+            label: Publisher
+            type: string
+          - name: year
+            label: Year
+            type: number
+            options:
+              min: 1900
+              max: 2100
+          - name: role
+            label: Role
+            type: string
+            description: e.g. Selected Artist
+          - name: description
+            label: Description
+            type: text
+      - name: collections
+        label: Collections
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{name}"
+        fields:
+          - name: name
+            label: Name
+            type: string
+            required: true
+          - name: location
+            label: Location
+            type: string
+          - name: year
+            label: Year
+            type: string
+          - name: description
+            label: Notes
+            type: text
+      - name: selected_projects
+        label: Selected projects
+        type: reference
+        list: true
+        options:
+          collection: projects
+          value: "{fields.slug}"
+          label: "{fields.title}"
+          search: fields.title,fields.slug
+
+  - name: site
+    label: Site Settings
+    type: file
+    path: content/settings/site.json
+    format: json
+    operations:
+      delete: false
+    fields:
+      - name: site_title
+        label: Site title
+        type: string
+        required: true
+      - name: site_description
+        label: Site description
+        type: text
+        required: true
+      - name: base_url
+        label: Base URL
+        type: string
+        description: The website address used for search engines and link previews, with no slash at the end.
+      - name: default_share_image
+        label: Default share image
+        type: image
+        options:
+          media: images
+      - name: navigation
+        label: Primary navigation
+        type: object
+        required: true
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: path
+            label: Path
+            type: string
+            required: true
+      - name: footer_downloads
+        label: Footer downloads
+        type: object
+        list:
+          collapsible:
+            collapsed: true
+            summary: "{label}"
+        fields:
+          - name: label
+            label: Label
+            type: string
+            required: true
+          - name: path
+            label: Path
+            type: string
+            required: true

@@ -6,21 +6,22 @@
 
 ## First-time quick start
 
-1. Go to your portfolio website and add `/admin/` to the end of the address bar (e.g. `https://yourname.github.io/abdullahi-ndagii/admin/`).
-2. Log in with your GitHub account when asked.
+1. Go to the [Pages CMS dashboard](https://app.pagescms.org/github/Muhammad-Idris24/abdullahi-ndagii/main), or add `/admin/` to the end of your website address.
+2. Sign in with the email address you were invited with, or with GitHub if you own the repository.
 3. You're in! On the left you'll see:
-   - **Site Settings** — title, navigation, downloads in the footer
-   - **Artist Profile** — your bio, statement, contact details, portrait, socials
    - **Artworks** — every individual painting
-   - **Projects / Series** — bodies of work like *Witness Series*, *What We Carry*
+   - **Projects / Series** — bodies of work like *Witnessed Series*
    - **Exhibitions** — shows and anthologies
-   - **CV Data** — education, workshops, publications…
+   - **Artist Profile** — your bio, statement, contact details, portrait, socials
+   - **CV** — education, workshops, publications…
+   - **Site Settings** — title, navigation, downloads in the footer
+   - **Images** — every image used on the site
 
 ---
 
 ## Adding a new artwork
 
-1. From the CMS menu, click **Artworks → New Artwork**.
+1. Click **Artworks → New artwork**.
 2. Fill the fields:
 
    | Field          | What it means                                                                 |
@@ -36,82 +37,82 @@
    | **Artist Note**| Optional — a personal note, memory, or commentary on the work.               |
    | **Featured**   | Tick if you want this piece to appear on the homepage "Selected Works".      |
    | **Order**      | Smaller numbers appear first. `1` comes before `2`.                           |
+   | **Project**    | Optional. Pick a project to link this work to its page.                       |
+   | **Availability** / **Price** | Optional. Leave the price blank to show no price.               |
    | **Published**   | Untick if you want to save it without it appearing on the live website.      |
    | **Tags**       | Optional keywords for your own sorting later.                                |
 
-3. Click **Save** at the top, then **Publish**.
+3. Click **Save**.
 
-> After publishing, GitHub will rebuild your website automatically (about 2 minutes). Refresh the live site to see the changes.
+> There is no separate Publish step: saving updates the live website. After you save, GitHub will rebuild your website automatically (about 2 minutes). Refresh the live site to see the changes.
 
 ---
 
 ## Editing an artwork
 
-1. **Artworks → click the piece → edit fields → Save / Publish.**
-
-The old version stays live until you click Publish.
+**Artworks → click the piece → edit fields → Save.**
 
 ---
 
 ## Unpublishing / deleting
 
-- To hide temporarily: open the work, untick **Published**, then Save/Publish. The work stays in the CMS but disappears from the website.
-- To delete: open the work, click the **⋮ menu → Delete Entry.** Confirm. You can always restore a previous version through GitHub if you need to later.
+- To hide temporarily: open the work, untick **Published**, then save. The work stays in the CMS but disappears from the website.
+- To delete: open the work, open its menu and choose delete. If a project includes the work, remove it from that project first, or the website will stop updating. You can always restore a previous version through GitHub if you need to later.
 
 ---
 
 ## Adding a project / body of work
 
-1. **Projects → New Project.**
+1. **Projects / Series → New project.**
 2. Fields you'll usually fill:
    - **Title** — e.g. `What We Carry`.
    - **Year / Range** — `2024 — Present` or just `2025`.
    - **Summary** — one or two short sentences for project cards and lists.
    - **Project Statement**, **Cultural Background**, **Artist Statement** — long-form writing. Write freely; the project page gives each its own section with a side table of contents.
-   - **Included Artworks** — type the *slug* of each work in the order you want them to appear, e.g. `umbra`, `timeless`, `hands-of-creation`. (The slug is the first field of each Artwork entry.)
+   - **Included artworks** — pick each work from the list (at least one) and drag them into the order you want.
    - **Featured / Cover Image** — a hero image that represents the project on its cover.
    - **Order** — `1` for your most prominent project.
-3. Publish.
+3. Save.
 
 ---
 
 ## Changing your bio or statement
 
-1. **Artist Profile → Artist Profile** (it's a single entry, click it).
+1. Click **Artist Profile**.
 2. Edit Biography, Artist Statement, Portrait, Contact, Social Links directly.
-3. Publish. The About page and homepage update automatically.
+3. Save. The About page and homepage update automatically.
 
 ---
 
 ## Adding an exhibition
 
-1. **Exhibitions → New Exhibition.**
+1. **Exhibitions → New exhibition.**
 2. Title, Year, City, Country, and Role (Participating Artist / Selected Artist…) are the minimum you need to show a line on the Exhibitions page and CV.
-3. Publish.
+3. Save.
 
 ---
 
 ## Updating your CV (education, workshops, awards, etc.)
 
-1. **CV Data → Curriculum Vitae** (a single entry).
+1. Click **CV**.
 2. Each section — Education, Residencies, Awards, Grants, Workshops, Talks, Publications, Collections — is a list you can add rows to.
-3. Save/Publish. Changes appear on `/cv.html` and in the CV PDF and Portfolio PDF on the next build.
+3. Save. Changes appear on `/cv.html` and in the CV PDF and Portfolio PDF on the next build.
 
 ---
 
 ## Changing navigation or footer downloads
 
-1. **Site Settings → Site / Navigation.**
+1. Click **Site Settings**.
 2. Edit the list of nav items or footer download items.
-3. Publish.
+3. Save.
 
 *If you add a brand-new page that doesn't exist yet, ask your developer friend — the CMS edits content, not routes.*
 
 ---
 
-## What happens when I click "Publish"?
+## What happens when I click "Save"?
 
-Decap CMS saves your changes into your GitHub repository as commits on the `main` branch. That triggers a GitHub Actions build:
+Pages CMS saves your changes into your GitHub repository as commits on the `main` branch. That triggers a GitHub Actions build:
 
 ```
 Content updated in CMS
@@ -172,6 +173,6 @@ After making changes, commit them and push to GitHub. GitHub Actions will rebuil
 
 ## Something looks wrong?
 
-- If the page *doesn't change* after you publish: wait two minutes, then do a hard refresh (Ctrl+F5 on Windows, Cmd+Shift+R on Mac).
-- If the build shows a red X in GitHub Actions: open the failing run — the validator tells you *exactly* which field is missing in which file (e.g. "artwork[umbra]: missing required field 'year'"). You can fix it in the CMS and publish again.
+- If the page *doesn't change* after you save: wait two minutes, then do a hard refresh (Ctrl+F5 on Windows, Cmd+Shift+R on Mac).
+- If the build shows a red X in GitHub Actions: open the failing run — the validator tells you *exactly* which field is missing in which file (e.g. "artwork[umbra]: missing required field 'year'"). You can fix it in the CMS and save again.
 - If a PDF looks wrong (wrong page break, etc.): contact the developer — the templates can be tweaked, we just need to see which piece is causing it.

@@ -1,168 +1,53 @@
-# CMS Setup — Decap CMS + GitHub OAuth + Cloudflare Worker
+# CMS Setup — Pages CMS
 
-A one-time setup so the artist can log in at `/admin/` and publish content without code.
+Content is edited in [Pages CMS](https://pagescms.org), a hosted editor that saves straight to this GitHub repository.
+There is no server, OAuth app, or Cloudflare Worker to maintain.
 
----
-
-## How it works (in plain terms)
-
-- The CMS (Decap CMS) is a single HTML page that loads in the browser.
-- To save edits, it needs to write to your GitHub repository.
-- GitHub allows this via OAuth, but OAuth *can't* be done purely in the browser for security reasons.
-- So we put a tiny free "messenger" in the middle — a Cloudflare Worker. It forwards OAuth tokens and nothing else. It costs $0 for this use case and has no moving parts once deployed.
+**Dashboard:** https://app.pagescms.org/github/Muhammad-Idris24/abdullahi-ndagii/main
+(`/admin/` on the live site redirects there.)
 
 ---
 
-## Step 1 — Create a GitHub OAuth application
+## How it works
 
-You do this once in your GitHub account settings.
+1. An editor saves an entry in Pages CMS.
+2. Pages CMS commits the change to the `main` branch.
+3. GitHub Actions validates the content, rebuilds the site and PDFs, and deploys.
 
-1. GitHub → click your avatar → **Settings** → (scroll the sidebar) **Developer settings** → **OAuth Apps** → **New OAuth App**.
-2. Fill in:
-
-   | Field                        | Value                                                                 |
-   |------------------------------|-----------------------------------------------------------------------|
-   | Application name             | *Abdullahi Ndagi Adamu Portfolio CMS* (or whatever you remember)     |
-   | Homepage URL                 | Your live site URL, e.g. `https://yourname.github.io/abdullahi-ndagii`  |
-   | Application description      | *(Optional)* CMS login for the artist portfolio.                     |
-   | Authorization callback URL   | **You'll fill this in after Step 2**. For now, put a placeholder such as `http://localhost` — we come back here. |
-
-3. Click **Register application**.
-
-4. On the next screen you'll see:
-   - **Client ID** — copy this somewhere safe (we call it `GH_CLIENT_ID`).
-   - Click **Generate a new client secret** → copy that too (this is `GH_CLIENT_SECRET` — **never share or paste it publicly**).
-
-Leave this tab open.
+The forms are defined by [`.pages.yml`](../.pages.yml) at the root of the repository. Pages CMS reads it from the branch you are editing, so the forms appear once that file is on `main`.
 
 ---
 
-## Step 2 — Deploy the Cloudflare Worker OAuth gateway
+## Connecting the repository
 
-We use an existing, well-audited open-source gateway for Netlify/Decap CMS called `GitHub-OAuth-Gateway-Cloudflare-Worker`.
+This is done once by the repository owner.
 
-### 2a. Create a Cloudflare account (free tier is enough)
-1. Go to https://dash.cloudflare.com/sign-up and create an account. You don't need to add a domain; a free Workers subdomain works fine.
-
-### 2b. Install Wrangler (Cloudflare's CLI)
-On your local machine:
-```bash
-# Requires Node 18+
-npm install -g wrangler
-wrangler login
-```
-
-### 2c. Create the Worker
-```bash
-git clone https://github.com/roberttod/GitHub-OAuth-Gateway-Cloudflare-Worker oauth-worker
-cd oauth-worker
-```
-
-Copy `wrangler.toml.example` to `wrangler.toml` and change `name = "oauth-gateway"` (or a name you'll remember).
-
-### 2d. Add secrets to the Worker
-```bash
-wrangler secret put GH_CLIENT_ID
-# paste the Client ID from GitHub
-
-wrangler secret put GH_CLIENT_SECRET
-# paste the Client Secret from GitHub
-
-wrangler secret put ALLOWED_DOMAINS
-# paste: yourname.github.io,localhost
-# (comma separated, NO spaces between items)
-```
-
-### 2e. Publish the Worker
-```bash
-wrangler deploy
-```
-When it finishes, it prints a URL like:
-```
-https://oauth-gateway.YOURCLOUDFLAREUSERNAME.workers.dev
-```
-Copy this — we call it the **`base_url`** below.
-
-### 2f. Return to the GitHub OAuth App and finish
-Open the OAuth app page from Step 1, click **Edit**, and set:
-
-**Authorization callback URL** → `https://oauth-gateway.YOURCLOUDFLAREUSERNAME.workers.dev/callback`
-
-*(The `/callback` at the end is required!)*
-
-Click **Update application**.
+1. Sign in at https://app.pagescms.org with GitHub.
+2. Install the Pages CMS GitHub App and give it access to `abdullahi-ndagii`.
+3. Open the project. The sidebar should list Artworks, Projects / Series, Exhibitions, Artist Profile, CV, Site Settings and Images.
 
 ---
 
-## Step 3 — Tell the CMS about your repo and worker
+## Adding collaborators
 
-Open `admin/config.yml` in your repo and update the `backend` section:
+Collaborators do **not** need a GitHub account or access to the repository.
 
-```yaml
-backend:
-  name: github
-  repo: YOUR_GITHUB_USERNAME/abdullahi-ndagii   # e.g. abdullahi65/abdullahi-ndagii
-  branch: main
-  base_url: "https://oauth-gateway.YOURCLOUDFLAREUSERNAME.workers.dev"   # ← your worker
-  auth_endpoint: "auth"
-  cms_label_prefix: "cms:"
-```
+1. Sign in with a GitHub account that has write access to the repository.
+2. Open the project → **Collaborators** → **Invite collaborator**.
+3. Enter their email address. They must sign in with that same address.
 
-Also update `media_folder` and `public_folder` if you're using a different upload directory (the default `images/uploads` works).
-
-Commit and push the change.
+Collaborators can create, edit and delete content and images. They cannot change `.pages.yml` or invite others.
 
 ---
 
-## Step 4 — Test the CMS login
+## Changing the forms
 
-1. After the next build finishes, visit:
-   `https://yourname.github.io/abdullahi-ndagii/admin/`
-2. You should see a **Login with GitHub** button.
-3. Click it → you'll be redirected to GitHub → Authorize → you land back in the CMS.
-4. Open any collection, make a trivial edit (e.g. add a missing tag), and click Publish.
-5. On GitHub, check the repo commits — you should see a new commit prefixed `cms:`.
+Edit `.pages.yml` ([reference](https://pagescms.org/docs/configuration/)). Points specific to this project:
 
-If it works, the CMS is live.
-
----
-
-## Step 5 — Local CMS testing (optional, for devs)
-
-If you want to test the CMS locally without deploying the worker every time:
-
-Terminal 1 — serve the built site:
-```bash
-cd public && python -m http.server 8081
-```
-
-Terminal 2 — run the Decap CMS local proxy:
-```bash
-npx decap-server
-```
-
-Open http://localhost:8081/admin/ — it bypasses OAuth entirely.
-
-`admin/config.yml` already has `local_backend: true`.
-
----
-
-## Adding additional CMS editors
-
-1. Give them **write access** to the GitHub repository.
-2. They use the same `/admin/` URL and log in with *their own* GitHub account. The Cloudflare Worker does not need any changes.
-
----
-
-## Rotating secrets
-
-If a secret leaks:
-
-1. GitHub OAuth app → **Regenerate client secret**.
-2. Update the Cloudflare Worker secret:
-   ```bash
-   wrangler secret put GH_CLIENT_SECRET
-   ```
+- **Image paths have no leading slash.** `output: images` saves `images/artworks/umbra.jpeg`, which is what the templates and validator expect. `/images/...` would fail validation.
+- **Filenames use `{fields.slug}`.** In Pages CMS a bare `{slug}` means the title.
+- **Keep `required` in step with `src/validate.py`.** Blank optional fields are left out of new files, and the validator stops the deploy if a required one is missing.
+- **`settings.content.merge` must stay on.** Without it, saving Site Settings deletes keys that have no form field, such as `theme` and `language`.
 
 ---
 
@@ -170,7 +55,7 @@ If a secret leaks:
 
 | Symptom | Likely fix |
 |---------|------------|
-| CMS shows "Unable to authorize" / 404 | Double-check `base_url` in config.yml ends with **no trailing slash**, and GitHub callback URL ends with `/callback`. |
-| CMS shows a plain "Log in with GitHub" but nothing happens | Check browser console for errors; this is almost always a missing `repo` in `backend:`, or repo name has a typo. |
-| CMS says "No backend found" | Decap CMS couldn't load `config.yml`. Make sure `public/admin/config.yml` exists and YAML is valid. |
-| Save fails silently with 409 | The CMS backend config is right, but the GitHub token lacks repo scope. De-authorize the OAuth app in GitHub → revoke → re-login. |
+| No content types in the sidebar | `.pages.yml` is not on the branch you have open, or it has an error. Check the Configuration page in Pages CMS. |
+| Collaborator cannot open the project | They signed in with a different address from the one invited. |
+| Saved, but the live site has not changed | Wait about 3 minutes, then check the repository's **Actions** tab. A red X means validation failed, and the log names the entry and field. |
+| "references unknown artwork" in the build log | An artwork was deleted, or its slug changed, while a project still lists it. Update the project. |

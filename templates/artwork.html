@@ -32,7 +32,7 @@
         {% if artwork.availability %}
           <div class="meta-pair"><span class="meta-k">Availability</span><span class="meta-v">{{ artwork.availability | title }}</span></div>
         {% endif %}
-        {% if artwork.price_usd is not none %}
+        {% if artwork.price_usd %}
           <div class="meta-pair"><span class="meta-k">Price</span><span class="meta-v">${{ artwork.price_usd }} USD</span></div>
         {% endif %}
       </div>

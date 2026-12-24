@@ -44,7 +44,7 @@ env/
 .ruff_cache/
 .pytype_cache/
 
-# Node (DecapCMS local backend proxy
+# Node
 node_modules/
 .npm
 .cache/

@@ -3,7 +3,7 @@
 Pipeline:
 1. Validate content (fail on errors).
 2. Ensure clean public/ output folder.
-3. Copy static assets (css, js, icons, images, admin CMS, favicon).
+3. Copy static assets (css, js, icons, images, admin redirect, favicon).
 4. Load content files (artist, artworks, projects, exhibitions, cv, settings).
 5. Render every page using Jinja2 templates.
 6. Generate sitemap.xml and robots.txt.

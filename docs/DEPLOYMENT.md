@@ -33,7 +33,7 @@ Every push to `main`, or manual run via the Actions tab:
    - All HTML routes (home, work, artwork pages, projects, about, exhibitions, CV, contact)
    - `sitemap.xml` + `robots.txt`
    - Copied static assets and images
-   - CMS admin folder
+   - `/admin/` redirect to Pages CMS
 7. **Generate PDFs** (inside build step) → `public/pdfs/`:
    - Full portfolio PDF (A3)
    - CV PDF (A4)
@@ -118,7 +118,7 @@ artwork[umbra]: missing required field 'year'     ← fix this artwork in CMS
 project[what-we-carry]: references unknown artwork 'missing-slug'
 ```
 
-Open the CMS → navigate to the file mentioned → fix the field → Publish again.
+Open the CMS → navigate to the file mentioned → fix the field → save again.
 
 If a build fails **before** the deploy step, the previous deployment keeps running — visitors never see a broken site.
 
