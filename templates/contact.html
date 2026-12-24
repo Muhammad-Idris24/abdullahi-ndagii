@@ -1,70 +1,27 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block content %}
 
-<section class="page-hero page-hero--contact">
-  <div class="container page-hero-grid">
-    <div>
-      <div class="section-eyebrow">Contact</div>
-      <h1 class="page-title">Get in touch</h1>
-      <p class="page-lede">For commissions, exhibitions, press, studio visits, or simply to say hello.</p>
-    </div>
+<header class="page-hero">
+  <div class="container">
+    <h1 class="page-title">Get in touch</h1>
+    <p class="page-lede">For commissions, exhibitions, press, studio visits, or simply to say hello.</p>
+    {% if artist.contact.email %}<a class="contact-email" href="mailto:{{ artist.contact.email }}">{{ artist.contact.email }}</a>{% endif %}
+  </div>
+</header>
+
+<section class="section">
+  <div class="container">
+    <dl class="contact-list">
+      {% if artist.contact.phone %}<div><dt>Phone / WhatsApp</dt><dd><a href="tel:{{ artist.contact.phone | replace(' ', '') }}">{{ artist.contact.phone }}</a></dd></div>{% endif %}
+      {% if artist.location %}<div><dt>Studio</dt><dd>{{ artist.location }}</dd></div>{% endif %}
+      {% for s in artist.social_links %}<div><dt>{{ s.label }}</dt><dd><a href="{{ s.url }}" rel="me noopener" target="_blank">{{ s.handle or s.label }}</a></dd></div>{% endfor %}
+    </dl>
   </div>
 </section>
 
-<section class="section section-contact">
-  <div class="container contact-grid">
-    <div class="contact-primary">
-      <h2 class="contact-h">Direct</h2>
-      <ul class="contact-list">
-        {% if artist.contact.email %}
-          <li>
-            <span class="contact-k">Email</span>
-            <a class="contact-v" href="mailto:{{ artist.contact.email }}">{{ artist.contact.email }}</a>
-          </li>
-        {% endif %}
-        {% if artist.contact.phone %}
-          <li>
-            <span class="contact-k">Phone / WhatsApp</span>
-            <a class="contact-v" href="tel:{{ artist.contact.phone | replace(' ', '') }}">{{ artist.contact.phone }}</a>
-          </li>
-        {% endif %}
-        {% if artist.location %}
-          <li>
-            <span class="contact-k">Studio</span>
-            <span class="contact-v">{{ artist.location }}</span>
-          </li>
-        {% endif %}
-      </ul>
-
-      {% if artist.social_links %}
-        <h2 class="contact-h contact-h--2">Social</h2>
-        <ul class="contact-list">
-          {% for s in artist.social_links %}
-            <li>
-              <span class="contact-k">{{ s.label }}</span>
-              <a class="contact-v" href="{{ s.url }}" rel="noopener noreferrer" target="_blank">
-                {{ s.handle or s.label }} ↗
-              </a>
-            </li>
-          {% endfor %}
-        </ul>
-      {% endif %}
-    </div>
-
-    <aside class="contact-downloads">
-      <h2 class="contact-h">Downloads</h2>
-      <a class="download-card download-card--stack" href="pdfs/abdullahi-ndagi-adamu-portfolio.pdf" download>
-        <div class="download-kicker">Portfolio</div>
-        <div class="download-title">Artist Portfolio PDF</div>
-        <div class="download-cta">Download ↓</div>
-      </a>
-      <a class="download-card download-card--stack" href="pdfs/abdullahi-ndagi-adamu-cv.pdf" download>
-        <div class="download-kicker">CV</div>
-        <div class="download-title">Artist CV PDF</div>
-        <div class="download-cta">Download ↓</div>
-      </a>
-    </aside>
-  </div>
+<section class="section section--bone">
+  <div class="container">{{ ui.downloads(root) }}</div>
 </section>
 
 {% endblock %}

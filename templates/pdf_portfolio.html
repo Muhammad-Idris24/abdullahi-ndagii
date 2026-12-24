@@ -22,7 +22,7 @@
   h1, h2, h3 { font-family: 'Cormorant Garamond', serif; font-weight: 400; letter-spacing: 0.01em; }
   h1 { font-size: 38pt; margin: 0 0 4pt; }
   h2 { font-size: 22pt; margin: 0 0 12pt; page-break-after: avoid; border-bottom: 0.4pt solid #d9d3cb; padding-bottom: 6pt; }
-  h3 { font-size: 14pt; margin: 0; }
+  h3 { font-size: 20pt; margin: 0; }
   .serif { font-family: 'Cormorant Garamond', serif; }
   .kicker { font-size: 9pt; letter-spacing: 0.18em; text-transform: uppercase; color: #8a8580; }
   .eyebrow { font-size: 8.5pt; letter-spacing: 0.2em; text-transform: uppercase; color: #8a8580; margin: 0 0 6pt; }
@@ -45,17 +45,17 @@
     font-size: 24pt;
   }
   .cover-name { font-size: 52pt; line-height: 1.02; font-weight: 400; margin: 0; }
-  .cover-title { font-family: 'Cormorant Garamond', serif; font-size: 20pt; color: #4a4643; margin-top: 6pt 0 0; }
+  .cover-title { font-family: 'Cormorant Garamond', serif; font-size: 20pt; color: #4a4643; margin: 6pt 0 0; }
   .cover-foot { display: flex; justify-content: space-between; font-size: 9pt; color: #8a8580; border-top: 0.4pt solid #d9d3cb; padding-top: 8pt; }
 
   /* Section */
   .section { page-break-before: always; padding-top: 4mm; }
   .section-no-break { page-break-before: auto; }
-  .prose { font-size: 10.5pt; line-height: 1.7; max-width: 160mm; }
+  .prose { font-size: 12.5pt; line-height: 1.7; max-width: 190mm; }
   .prose p { margin: 0 0 10pt; }
   .quote {
     font-family: 'Cormorant Garamond', serif;
-    font-size: 14pt; line-height: 1.5;
+    font-size: 15pt; line-height: 1.4;
     margin: 10pt 0 14pt; padding: 0 0 0 14pt;
     border-left: 0.8pt solid #1a1917;
     font-style: italic;
@@ -65,18 +65,15 @@
   .artwork { page-break-before: always; padding-top: 0; }
   .artwork-image {
     width: 100%;
-    max-height: 200mm;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 0 0 12mm;
+    text-align: center;
+    margin: 0 0 10mm;
     page-break-inside: avoid;
   }
-  .artwork-image img { max-width: 100%; max-height: 200mm; object-fit: contain; }
+  .artwork-image img { max-width: 257mm; max-height: 270mm; }
   .artwork-caption { font-size: 10pt; border-top: 0.4pt solid #d9d3cb; padding-top: 6pt; }
-  .artwork-caption .title { font-family: 'Cormorant Garamond', serif; font-size: 18pt; margin: 0 0 2pt; }
-  .artwork-caption .m { font-size: 9.5pt; color: #4a4643; }
-  .artwork-caption .desc { margin-top: 6pt; font-size: 10pt; color: #2a2826; line-height: 1.6; }
+  .artwork-caption .title { font-family: 'Cormorant Garamond', serif; font-size: 26pt; margin: 0 0 2pt; }
+  .artwork-caption .m { font-size: 12pt; color: #4a4643; }
+  .artwork-caption .desc { margin-top: 8pt; font-size: 12pt; color: #2a2826; line-height: 1.6; max-width: 200mm; }
 
   /* CV block */
   .cv-block { margin: 0 0 14mm; }
@@ -87,19 +84,19 @@
     page-break-inside: avoid;
   }
   .cv-list li:first-child { border-top: none; }
-  .cv-item { display: flex; gap: 10mm; }
-  .cv-item .yr { flex: 0 0 26mm; color: #8a8580; font-size: 9.5pt; }
-  .cv-item .bd { flex: 1; }
-  .cv-item .t { font-family: 'Cormorant Garamond', serif; font-size: 13pt; }
-  .cv-item .o { font-size: 9.5pt; color: #4a4643; }
+  .cv-item { display: table; width: 100%; }
+  .cv-item .yr { display: table-cell; width: 36mm; color: #8a8580; font-size: 12pt; }
+  .cv-item .bd { display: table-cell; }
+  .cv-item .t { font-family: 'Cormorant Garamond', serif; font-size: 17pt; }
+  .cv-item .o { font-size: 12pt; color: #4a4643; }
 
   /* Contact block */
-  .contact-block { font-size: 10pt; line-height: 1.7; }
+  .contact-block { font-size: 12pt; line-height: 1.7; }
   .contact-block a { color: #1a1917; text-decoration: none; }
 
-  .rule { border-top: 0.4pt solid #d9d3cb; margin: 10mm 0; }
+  .rule { border-top: 0.4pt solid #d9d3cb; margin: 7mm 0; }
   .page-foot {
-    position: fixed; bottom: 10mm; left: 0; right: 0;
+    position: fixed; bottom: -12mm; left: 0; right: 0;
     font-size: 8pt; color: #8a8580;
     display: flex; justify-content: space-between;
     border-top: 0.3pt solid #e7e1d9; padding-top: 3mm;
@@ -152,7 +149,7 @@
   {% for art in artworks[:12] %}
     <section class="artwork">
       <div class="artwork-image">
-        <img src="{{ (ROOT.as_uri() + '/' + art.image) if art.image.startswith('images/') else art.image }}" alt="{{ art.title }}">
+        <img src="{{ print_src(art.image) }}" alt="{{ art.title }}">
       </div>
       <div class="artwork-caption">
         <div class="title">{{ art.title }}</div>
@@ -212,7 +209,7 @@
       <h3>Workshops &amp; Professional Development</h3>
       <ul class="cv-list">
         {% for w in cv.workshops %}
-          <li><div class="cv-item"><span class="yr">{{ w.end_date or '' }}</span><div class="bd"><div class="t">{{ w.title }}</div><div class="o">{{ w.organizer }}{% if w.location %} · {{ w.location }}{% endif %}{% if w.certification %} · {{ w.certification }}{% endif %}</div></div></div></li>
+          <li><div class="cv-item"><span class="yr">{{ (w.end_date or w.start_date or '') | date_display }}</span><div class="bd"><div class="t">{{ w.title }}</div><div class="o">{{ w.organizer }}{% if w.location %} · {{ w.location }}{% endif %}{% if w.certification %} · {{ w.certification }}{% endif %}</div></div></div></li>
         {% endfor %}
       </ul>
     </div>

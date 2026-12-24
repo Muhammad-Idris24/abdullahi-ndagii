@@ -1,0 +1,63 @@
+{# A row of artworks at equal height, each shown in its own proportions. #}
+{% macro gallery(works, root, artist, details=true, heading='h3', first_row=0) %}
+<ul class="gallery">
+  {% for art in works %}
+    {% set r = ratio(art.image) %}
+    <li class="work" style="--ratio:{{ r }}">
+      <a href="{{ root }}work/{{ art.slug }}.html">
+        <div class="work-media">
+          {{ img(art.image, art.title ~ ', ' ~ art.year ~ ', ' ~ art.medium ~ ', by ' ~ artist.full_name, root, '(max-width: 599px) ' ~ ('92vw' if r > 1.1 else '60vw') ~ ', ' ~ ('640px' if r > 1.1 else '420px'), lazy=loop.index > first_row) }}
+        </div>
+        <div class="work-meta">
+          <{{ heading }} class="work-title">{{ art.title }}</{{ heading }}>
+          {% if details %}
+            <p class="work-info">{{ art.medium }}, {{ art.year }}</p>
+            {% if art.availability == 'sold' %}
+              <p class="work-status is-sold">Sold</p>
+            {% elif art.availability == 'available' %}
+              <p class="work-status">Available{% if art.price_usd %} · ${{ '{:,}'.format(art.price_usd) }}{% endif %}</p>
+            {% endif %}
+          {% else %}
+            <p class="work-info">{{ art.year }}</p>
+          {% endif %}
+        </div>
+      </a>
+    </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro prose(text) %}
+{% for p in text | paragraphs %}
+  <p>{{ p | nl2br }}</p>
+{% endfor %}
+{% endmacro %}
+
+{% macro exhibition_list(exhibitions, full=false) %}
+<ul class="exhibition-list">
+  {% for exh in exhibitions %}
+    <li class="exhibition-item">
+      <span class="exhibition-year">{{ exh.year }}</span>
+      <div>
+        <h3 class="exhibition-title">{{ exh.title }}</h3>
+        <p class="exhibition-meta">{{ [exh.type if full else '', exh.presenting_organization, exh.city ~ ', ' ~ exh.country] | select | join(' · ') }}</p>
+        <p class="exhibition-meta">{{ exh.role }}</p>
+        {% if full and exh.description %}<div class="exhibition-desc">{{ prose(exh.description) }}</div>{% endif %}
+      </div>
+    </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{% macro downloads(root) %}
+<div class="downloads-grid">
+  <a class="download-card" href="{{ root }}pdfs/abdullahi-ndagi-adamu-portfolio.pdf" download>
+    <span class="download-title">Artist Portfolio</span>
+    <span class="download-cta">Download PDF <span aria-hidden="true">↓</span></span>
+  </a>
+  <a class="download-card" href="{{ root }}pdfs/abdullahi-ndagi-adamu-cv.pdf" download>
+    <span class="download-title">Artist CV</span>
+    <span class="download-cta">Download PDF <span aria-hidden="true">↓</span></span>
+  </a>
+</div>
+{% endmacro %}

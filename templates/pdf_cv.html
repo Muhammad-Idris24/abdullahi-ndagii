@@ -79,7 +79,7 @@
   }
 
   .page-foot {
-    position: fixed; bottom: 8mm; left: 0; right: 0;
+    position: fixed; bottom: -10mm; left: 0; right: 0;
     font-size: 8pt; color: #8a8580;
     display: flex; justify-content: space-between;
     border-top: 0.3pt solid #e7e1d9; padding-top: 2mm;
@@ -192,7 +192,7 @@
   <ul class="items">
     {% for w in cv.workshops %}
       <li>
-      <div class="row"><span class="title">{{ w.title }}</span><span class="yr">{{ w.end_date or '' }}</span></div>
+      <div class="row"><span class="title">{{ w.title }}</span><span class="yr">{{ (w.end_date or w.start_date or '') | date_display }}</span></div>
       <div class="org">{{ w.organizer }}{% if w.location %} · {{ w.location }}{% endif %}</div>
       {% if w.certification %}<div class="note">{{ w.certification }}</div>{% endif %}
       </li>

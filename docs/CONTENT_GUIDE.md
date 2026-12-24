@@ -68,7 +68,7 @@
    - **Title** — e.g. `What We Carry`.
    - **Year / Range** — `2024 — Present` or just `2025`.
    - **Summary** — one or two short sentences for project cards and lists.
-   - **Project Statement**, **Cultural Background**, **Artist Statement** — long-form writing. Write freely; the project page gives each its own section with a side table of contents.
+   - **Project Statement**, **Cultural Background**, **Artist Statement** — long-form writing. Write freely; the project page gives each its own section, and hides any you leave blank.
    - **Included artworks** — pick each work from the list (at least one) and drag them into the order you want.
    - **Featured / Cover Image** — a hero image that represents the project on its cover.
    - **Order** — `1` for your most prominent project.
@@ -144,6 +144,16 @@ Don't:
 - Upload phone screenshots; share proper camera scans/photos.
 - Apply text, watermarks, or decorative frames to the artwork image itself — the website adds caption text.
 - Upload 20 MB raw files. Resize to 2400 px on the long side first (that's already very high quality).
+
+The website makes smaller, faster copies of every image for phones, tablets and computers. Your original file is not published.
+
+---
+
+## Sharing your work
+
+Every page has its own sharing card, showing the artwork, its title and your name. It appears when someone posts the link on WhatsApp, Facebook, X or LinkedIn. Each artwork page also has a **Share** button.
+
+The cards are remade each time you save. Apps can keep showing an old card for a few days after a change.
 
 ---
 

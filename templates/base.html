@@ -1,170 +1,132 @@
 <!doctype html>
-<html lang="{{ site.language | default('en') }}">
+<html lang="{{ site.language | default('en', true) }}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>{{ page_title }}</title>
   <meta name="description" content="{{ page_description }}">
   <meta name="author" content="{{ artist.full_name }}">
+  {% if noindex %}
+  <meta name="robots" content="noindex">
+  {% else %}
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="keywords" content="Abdullahi Ndagii, Abdullahi Ndagi Adamu, Nigerian visual artist, Kupa artist, Nupe artist, contemporary Nigerian art, paintings">
-
-  <meta property="og:title" content="{{ page_title }}">
-  <meta property="og:description" content="{{ artist.biography | striptags | truncate(240, True, '…') }}">
-  <meta property="og:type" content="{{ 'article' if page_path.startswith('work/') else 'website' }}">
-  {% if site.base_url %}
-    <meta property="og:url" content="{{ site.base_url }}/{{ page_path }}">
-    <link rel="canonical" href="{{ site.base_url }}/{{ page_path }}">
+  <link rel="canonical" href="{{ page_url }}">
   {% endif %}
-  {% set share_image = artist.portrait | default(site.default_share_image, true) | default("", true) %}
-  {% set share_image_url = share_image if share_image.startswith('https://') or share_image.startswith('http://') else site.base_url ~ '/' ~ share_image %}
-  <meta property="og:image" content="{{ share_image_url }}">
-  <meta property="og:image:alt" content="{{ page_title }}">
+
+  <meta property="og:site_name" content="{{ artist.full_name }}">
+  <meta property="og:type" content="{{ page_type | default('website') }}">
+  <meta property="og:title" content="{{ page_title }}">
+  <meta property="og:description" content="{{ page_description }}">
+  <meta property="og:url" content="{{ page_url }}">
   <meta property="og:locale" content="en_NG">
+  <meta property="og:image" content="{{ share_image_url }}">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{{ share_image_alt }}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ page_title }}">
-  <meta name="twitter:description" content="{{ artist.biography | striptags | truncate(240, True, '…') }}">
+  <meta name="twitter:description" content="{{ page_description }}">
   <meta name="twitter:image" content="{{ share_image_url }}">
+  <meta name="twitter:image:alt" content="{{ share_image_alt }}">
 
-  <meta name="theme-color" content="#1a1917">
+  <meta name="theme-color" content="#faf8f5">
   <meta name="color-scheme" content="light">
-  <script type="application/ld+json">
-  {{ {
-    "@context": "https://schema.org",
-    "@graph": [
-      {
-        "@type": "Person",
-        "name": "Abdullahi Ndagii",
-        "alternateName": [artist.full_name, "Abdullahi Ndagi"],
-        "jobTitle": artist.professional_title,
-        "description": artist.biography | striptags | truncate(500, True, "…"),
-        "image": site.base_url ~ "/" ~ artist.portrait,
-        "url": site.base_url ~ "/about.html",
-        "address": {"@type": "PostalAddress", "addressLocality": "Abuja", "addressRegion": "FCT", "addressCountry": "NG"},
-        "sameAs": artist.social_links | map(attribute="url") | list
-      },
-      {
-        "@type": "WebSite",
-        "name": "Abdullahi Ndagii | Nigerian Visual Artist",
-        "alternateName": "Abdullahi Ndagi Adamu",
-        "url": site.base_url,
-        "description": site.site_description
-      }
-    ]
-  } | tojson }}
-  </script>
+  <link rel="icon" href="{{ root }}favicon.ico" sizes="32x32">
+  <link rel="icon" href="{{ root }}static/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{{ root }}static/icons/apple-touch-icon.png">
+  <link rel="manifest" href="{{ root }}site.webmanifest">
 
+  <script>
+    document.documentElement.classList.add('js');
+    {% if intro %}
+    try {
+      if (!sessionStorage.getItem('ana_intro_seen_v1')) document.documentElement.classList.add('show-intro');
+    } catch (e) {}
+    {% endif %}
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
-
-  {% set depth = page_path.count('/') if page_path is defined else 0 %}
-  {% set asset_prefix = '' if depth == 0 else '../' * depth %}
-  <link rel="stylesheet" href="{{ asset_prefix }}static/css/styles.css">
-  <link rel="icon" href="{{ asset_prefix }}favicon.ico" sizes="any">
-
-  <noscript>
-    <style>
-      #intro-overlay { display: none !important; }
-      body { opacity: 1 !important; }
-    </style>
-  </noscript>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Inter:wght@400;500&display=swap">
+  <link rel="stylesheet" href="{{ root }}static/css/styles.css?v={{ asset_version }}">
+  <script src="{{ root }}static/js/main.js?v={{ asset_version }}" defer></script>
+  <script type="application/ld+json">{{ schema | tojson }}</script>
 </head>
-<body class="{{ body_class | default('') }}" data-page="{{ active | default('') }}" {% if intro %}data-intro="1"{% endif %}>
-
-  {% if not hide_intro %}
+<body>
+  {% if intro %}
   <div id="intro-overlay" aria-hidden="true">
-    <div class="intro-inner">
-      <svg class="intro-mark" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="94" class="intro-ring" fill="none" stroke="currentColor" stroke-width="0.5"/>
-        <circle cx="100" cy="100" r="70" class="intro-ring" fill="none" stroke="currentColor" stroke-width="0.3"/>
-        <path d="M100 20 L100 180 M20 100 L180 100" class="intro-cross" stroke="currentColor" stroke-width="0.4"/>
-        <circle cx="100" cy="100" r="3" class="intro-dot" fill="currentColor"/>
-      </svg>
-      <div class="intro-name">
-        <span class="intro-line">{{ artist.full_name | upper }}</span>
-        <span class="intro-sub">{{ artist.professional_title }}</span>
-      </div>
-    </div>
+    <svg class="intro-mark" viewBox="0 0 200 200">
+      <circle cx="100" cy="100" r="94"/>
+      <circle cx="100" cy="100" r="3" class="intro-dot"/>
+    </svg>
+    <span class="intro-line">{{ artist.full_name }}</span>
+    <span class="intro-sub">{{ artist.professional_title }}</span>
   </div>
   {% endif %}
 
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <header class="site-header" role="banner">
+  <header class="site-header">
     <div class="container header-inner">
-      <a class="brand" href="{{ asset_prefix }}index.html" aria-label="{{ artist.full_name }} — home">
-        <span class="brand-mark">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="1"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg>
-        </span>
-        <span class="brand-name">{{ artist.full_name }}</span>
+      <a class="brand" href="{{ root or './' }}">
+        <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="none" stroke="currentColor"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg>
+        <span>{{ artist.full_name }}</span>
       </a>
-      <button class="nav-toggle" aria-expanded="false" aria-controls="primary-nav" aria-label="Open navigation">
-        <span></span><span></span><span></span>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" aria-label="Menu">
+        <span></span><span></span>
       </button>
       <nav id="primary-nav" class="primary-nav" aria-label="Primary">
         <ul>
           {% for item in site.navigation %}
-            <li>
-              {% set is_active = active == item.path.replace('.html', '') %}
-              <a href="{{ asset_prefix }}{{ item.path }}"
-                 class="{% if is_active %}is-active{% endif %}"
-                 {% if is_active %}aria-current="page"{% endif %}>
-                {{ item.label }}
-              </a>
-            </li>
+            {% set section = item.path.replace('.html', '') ~ '/' %}
+            <li><a href="{{ root }}{{ item.path }}"{% if active == item.path %} aria-current="page"{% elif active.startswith(section) %} aria-current="true"{% endif %}>{{ item.label }}</a></li>
           {% endfor %}
         </ul>
       </nav>
     </div>
   </header>
 
-  <main id="main" role="main" tabindex="-1">
+  <main id="main" tabindex="-1">
     {% block content %}{% endblock %}
   </main>
 
-  <footer class="site-footer" role="contentinfo">
+  <footer class="site-footer">
     <div class="container footer-grid">
       <div class="footer-brand">
-        <div class="footer-name">{{ artist.full_name }}</div>
-        <div class="footer-title">{{ artist.professional_title }} · {{ artist.location }}</div>
+        <p class="footer-name">{{ artist.full_name }}</p>
+        <p class="footer-title">{{ artist.professional_title }}<br>{{ artist.location }}</p>
       </div>
       <nav aria-label="Footer">
-        <ul class="footer-nav">
+        <h2 class="footer-label">Explore</h2>
+        <ul class="footer-list footer-list--columns">
           {% for item in site.navigation %}
-            <li><a href="{{ asset_prefix }}{{ item.path }}">{{ item.label }}</a></li>
+            <li><a href="{{ root }}{{ item.path }}">{{ item.label }}</a></li>
           {% endfor %}
         </ul>
       </nav>
-      <div class="footer-contact">
-        {% if artist.contact.email %}
-          <a href="mailto:{{ artist.contact.email }}">{{ artist.contact.email }}</a>
-        {% endif %}
-        {% if artist.social_links %}
-          <ul class="social-list" aria-label="Social links">
-            {% for s in artist.social_links %}
-              <li><a href="{{ s.url }}" rel="noopener noreferrer" target="_blank">{{ s.label }}{% if s.handle %} · {{ s.handle }}{% endif %}</a></li>
-            {% endfor %}
-          </ul>
-        {% endif %}
-      </div>
-      <div class="footer-downloads">
-        <div class="footer-label">Downloads</div>
-        <ul>
-          {% for dl in site.footer_downloads %}
-            <li><a href="{{ asset_prefix }}{{ dl.path }}" download>{{ dl.label }} ↓</a></li>
+      <div>
+        <h2 class="footer-label">Connect</h2>
+        <ul class="footer-list">
+          {% if artist.contact.email %}<li><a href="mailto:{{ artist.contact.email }}">{{ artist.contact.email }}</a></li>{% endif %}
+          {% for s in artist.social_links %}
+            <li><a href="{{ s.url }}" rel="me noopener" target="_blank">{{ s.label }}</a></li>
           {% endfor %}
         </ul>
       </div>
-    </div>
-    <div class="footer-legal">
-      <div class="container legal-row">
-        <span>© {{ current_year }} {{ artist.full_name }}. All works and images are copyrighted.</span>
-        <span>Built with care · Published from Nigeria.</span>
+      {% if site.footer_downloads %}
+      <div>
+        <h2 class="footer-label">Downloads</h2>
+        <ul class="footer-list">
+          {% for dl in site.footer_downloads %}
+            <li><a href="{{ root }}{{ dl.path }}" download>{{ dl.label }}</a></li>
+          {% endfor %}
+        </ul>
       </div>
+      {% endif %}
+    </div>
+    <div class="container footer-legal">
+      <p>© {{ current_year }} {{ artist.full_name }}. All works and images are copyrighted.</p>
     </div>
   </footer>
-
-  <script src="{{ asset_prefix }}static/js/main.js" defer></script>
 </body>
 </html>

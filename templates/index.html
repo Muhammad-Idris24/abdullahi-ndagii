@@ -1,144 +1,87 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% set intro = true %}
 {% block content %}
+{% set bio = artist.biography | paragraphs %}
 
 <section class="hero">
   <div class="container hero-grid">
-    <div class="hero-wordmark">
-      <div class="hero-kicker">{{ artist.professional_title | upper }} · {{ artist.location | upper }}</div>
+    <div class="hero-text">
+      <p class="eyebrow">{{ artist.professional_title }} · {{ artist.location }}</p>
       <h1 class="hero-name">
-        <span class="hero-line">{{ artist.full_name.split(' ')[0] }}</span>
-        <span class="hero-line hero-line-italic">{{ artist.full_name.split(' ')[1] }}</span>
-        <span class="hero-line">{{ artist.full_name.split(' ')[2] if artist.full_name.split(' ')|length > 2 else '' }}</span>
+        {% for part in artist.full_name.split() %}<span{% if loop.index == 2 %} class="is-italic"{% endif %}>{{ part }}</span> {% endfor %}
       </h1>
+      <div class="actions">
+        <a class="btn btn--solid" href="work.html">View the work</a>
+        <a class="btn" href="contact.html">Enquire</a>
+      </div>
     </div>
-    <figure class="hero-artwork hero-portrait" aria-label="Portrait of {{ artist.full_name }}">
-      {% if artist.portrait %}
-        <a href="about.html">
-          <img src="{{ artist.portrait }}" alt="Portrait of {{ artist.full_name }}" loading="eager" decoding="async">
-        </a>
-        <figcaption>
-          <span class="art-title">{{ artist.full_name }}</span>
-          <span class="art-meta">{{ artist.professional_title }}</span>
-        </figcaption>
-      {% else %}
-        <div class="hero-placeholder">
-          <svg viewBox="0 0 400 300" aria-hidden="true">
-            <rect width="400" height="300" fill="#f4efe8"/>
-            <circle cx="200" cy="150" r="90" fill="none" stroke="#1a1917" stroke-width="0.5"/>
-            <circle cx="200" cy="150" r="60" fill="none" stroke="#1a1917" stroke-width="0.3"/>
-          </svg>
-        </div>
-      {% endif %}
-    </figure>
+    {% if artist.portrait %}
+    <div class="hero-portrait">
+      {{ img(artist.portrait, 'Portrait of ' ~ artist.full_name, root, '(max-width: 899px) 92vw, 48vw', eager=true) }}
+    </div>
+    {% endif %}
   </div>
 </section>
 
+{% if bio %}
 <section class="statement-band">
-  <div class="container statement-inner">
-    <blockquote class="statement-quote" aria-label="Conceptual statement">
-      {{ (artist.biography | nl2br if artist else '') | safe }}
-    </blockquote>
-  </div>
-</section>
-
-<section class="section section-selected">
   <div class="container">
-    <header class="section-head">
-      <div class="section-eyebrow">Selected Works</div>
-      <h2 class="section-title"><a class="unstyled" href="work.html">Recent Works</a></h2>
-      <a class="section-link" href="work.html">All works →</a>
-    </header>
-
-    <div class="works-grid">
-      {% for art in selected_works %}
-        <a class="work-card" href="work/{{ art.slug }}.html">
-          <div class="work-media">
-            <img src="{{ art.image }}" alt="{{ art.title }} — {{ art.year }}" loading="lazy" decoding="async">
-          </div>
-          <div class="work-meta">
-            <span class="work-title">{{ art.title }}</span>
-            <span class="work-year">{{ art.year }}</span>
-            {% if art.availability %}<span class="work-status{% if art.availability == 'sold' %} is-sold{% endif %}">{{ art.availability | title }}</span>{% endif %}
-            {% if art.price_usd %}<span class="work-price">${{ art.price_usd }} USD</span>{% endif %}
-          </div>
-        </a>
-      {% endfor %}
-    </div>
-  </div>
-</section>
-
-{% if featured_project %}
-<section class="section section-project-feature">
-  <div class="container project-feature-grid">
-    <div class="project-feature-copy">
-      <div class="section-eyebrow">Featured Project · {{ featured_project.year }}</div>
-      <h2 class="section-title project-feature-title">{{ featured_project.title }}</h2>
-      {% if featured_project.subtitle %}
-        <p class="project-feature-subtitle">{{ featured_project.subtitle }}</p>
-      {% endif %}
-      <p class="project-feature-summary">{{ featured_project.summary }}</p>
-      <a class="btn-ghost" href="projects/{{ featured_project.slug }}.html">Read the project →</a>
-    </div>
-    <figure class="project-feature-media">
-      {% if featured_project.featured_image %}
-        <a href="projects/{{ featured_project.slug }}.html">
-          <img src="{{ featured_project.featured_image }}" alt="{{ featured_project.title }} — cover image" loading="lazy" decoding="async">
-        </a>
-      {% endif %}
-      {% if featured_project.artworks_objects %}
-        <figcaption>
-          {{ featured_project.artworks_objects | length }} work{% if featured_project.artworks_objects|length != 1 %}s{% endif %} in this body of work.
-        </figcaption>
-      {% endif %}
-    </figure>
+    <p class="statement-quote">{{ bio[0] }}</p>
   </div>
 </section>
 {% endif %}
 
-<section class="section section-intro-about">
-  <div class="container intro-about-grid">
-    <div class="intro-about-portrait">
-      {% if artist.portrait %}
-        <figure>
-          <img src="{{ artist.portrait }}" alt="Portrait of {{ artist.full_name }}" loading="lazy" decoding="async">
-        </figure>
-      {% endif %}
+<section class="section">
+  <div class="container">
+    <header class="section-head">
+      <h2 class="section-title">Selected works</h2>
+      <a class="text-link" href="work.html">All {{ artworks | length }} works</a>
+    </header>
+    {{ ui.gallery(selected_works, root, artist) }}
+  </div>
+</section>
+
+{% if featured_project %}
+<section class="section section--bone">
+  <div class="container feature-grid">
+    {% if featured_project.featured_image %}
+    <a class="feature-media" href="projects/{{ featured_project.slug }}.html" tabindex="-1" aria-hidden="true">
+      {{ img(featured_project.featured_image, '', root, '(max-width: 899px) 92vw, 46vw') }}
+    </a>
+    {% endif %}
+    <div>
+      <p class="eyebrow">Featured project · {{ featured_project.year }}</p>
+      <h2 class="section-title">{{ featured_project.title }}</h2>
+      {% if featured_project.subtitle %}<p class="subtitle">{{ featured_project.subtitle }}</p>{% endif %}
+      <p class="body-copy">{{ featured_project.summary }}</p>
+      <div class="actions"><a class="btn" href="projects/{{ featured_project.slug }}.html">View the project</a></div>
     </div>
-    <div class="intro-about-text">
-      <div class="section-eyebrow">About the Artist</div>
-      <h2 class="section-title">On presence, memory, and belonging.</h2>
-      <p>{{ artist.biography | truncate(700, True, '…') }}</p>
-      <div class="intro-about-actions">
-        <a class="btn-ghost" href="about.html">Read biography + statement →</a>
-        <a class="btn-link" href="cv.html">View CV</a>
+  </div>
+</section>
+{% endif %}
+
+<section class="section">
+  <div class="container split">
+    <h2 class="section-title">About the artist</h2>
+    <div class="prose">
+      {% for p in bio[1:] or bio %}<p>{{ p }}</p>{% endfor %}
+      <div class="actions">
+        <a class="btn" href="about.html">Biography and statement</a>
+        <a class="text-link" href="cv.html">View CV</a>
       </div>
     </div>
   </div>
 </section>
 
 {% if selected_exhibitions %}
-<section class="section section-exhibitions">
-  <div class="container">
-    <header class="section-head">
-      <div class="section-eyebrow">Selected Exhibitions</div>
-      <h2 class="section-title"><a class="unstyled" href="exhibitions.html">Exhibitions &amp; Presentations</a></h2>
-      <a class="section-link" href="exhibitions.html">Full history →</a>
-    </header>
-    <ul class="exhibition-list compact">
-      {% for exh in selected_exhibitions %}
-        <li class="exhibition-item">
-          <span class="exhibition-year">{{ exh.year }}</span>
-          <div class="exhibition-body">
-            <div class="exhibition-title">{{ exh.title }}</div>
-            <div class="exhibition-meta">
-              {% if exh.presenting_organization %}{{ exh.presenting_organization }} · {% endif %}
-              {{ exh.city }}, {{ exh.country }} · {{ exh.role }}
-            </div>
-          </div>
-        </li>
-      {% endfor %}
-    </ul>
+<section class="section section--ruled">
+  <div class="container split">
+    <div>
+      <h2 class="section-title">Exhibitions</h2>
+      <a class="text-link" href="exhibitions.html">Full history</a>
+    </div>
+    {{ ui.exhibition_list(selected_exhibitions) }}
   </div>
 </section>
 {% endif %}

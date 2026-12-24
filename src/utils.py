@@ -51,7 +51,7 @@ def ensure_public_dir() -> None:
     for suffix in ("*.html", "*.xml", "*.txt"):
         for path in PUBLIC_DIR.glob(suffix):
             path.unlink()
-    for generated_dir in (PUBLIC_DIR / "work", PUBLIC_DIR / "projects", PUBLIC_DIR / "pdfs"):
+    for generated_dir in (PUBLIC_DIR / "work", PUBLIC_DIR / "projects", PUBLIC_DIR / "pdfs", PUBLIC_DIR / "images", PUBLIC_DIR / "social"):
         if generated_dir.exists():
             shutil.rmtree(generated_dir)
 
@@ -60,7 +60,6 @@ def copy_static_assets() -> None:
     """Copy static directories into the public output folder."""
     for src, name in (
         (STATIC_DIR, "static"),
-        (IMAGES_DIR, "images"),
         (ADMIN_DIR, "admin"),
     ):
         dst = PUBLIC_DIR / name
@@ -72,6 +71,11 @@ def copy_static_assets() -> None:
     favicon = ROOT / "favicon.ico"
     if favicon.exists():
         shutil.copy(favicon, PUBLIC_DIR / "favicon.ico")
+
+
+def paragraphs(value: str | None) -> list[str]:
+    """Split CMS text into paragraphs at blank lines."""
+    return [p.strip() for p in re.split(r"\n\s*\n", (value or "").replace("\r\n", "\n")) if p.strip()]
 
 
 def ensure_pdfs_dir() -> Path:

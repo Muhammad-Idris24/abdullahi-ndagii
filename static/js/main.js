@@ -1,163 +1,81 @@
-/* ================================================================
-   Abdullahi Ndagi Adamu — Portfolio
-   Main JavaScript: intro animation, navigation, scroll effects
-   ================================================================ */
+/* Abdullahi Ndagi Adamu — Portfolio. The site works without this file. */
 (function () {
   'use strict';
 
   var doc = document;
-  var root = doc.documentElement;
-  var body = doc.body;
-  var INTRO_KEY = 'ana_intro_seen_v1';
 
-  // ----- Helpers -----
-  function $(sel, ctx) { return (ctx || doc).querySelector(sel); }
-  function $$(sel, ctx) { return Array.prototype.slice.call((ctx || doc).querySelectorAll(sel)); }
+  try { sessionStorage.setItem('ana_intro_seen_v1', '1'); } catch (e) {}
 
-  function shouldPlayIntro() {
-    // Play intro on first visit or when coming from external source (e.g. social media).
-    try {
-      var fromExternal = doc.referrer && doc.referrer.indexOf(location.hostname) === -1;
-      var hasSeen = sessionStorage.getItem(INTRO_KEY) === '1';
-      // Always play when arriving from an external link, OR on the very first session visit.
-      return fromExternal || !hasSeen;
-    } catch (e) {
-      return true;
-    }
+  // Mobile menu
+  var header = doc.querySelector('.site-header');
+  var toggle = doc.querySelector('.nav-toggle');
+  var nav = doc.getElementById('primary-nav');
+
+  function setOpen(open) {
+    toggle.setAttribute('aria-expanded', String(open));
+    nav.classList.toggle('is-open', open);
+    header.classList.toggle('is-open', open);
+    doc.body.classList.toggle('nav-open', open);
   }
-  function markIntroSeen() {
-    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch (e) {}
+  toggle.addEventListener('click', function () {
+    setOpen(toggle.getAttribute('aria-expanded') !== 'true');
+  });
+  doc.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && nav.classList.contains('is-open')) {
+      setOpen(false);
+      toggle.focus();
+    }
+  });
+  // Keep keyboard focus out of the page hidden behind the open menu
+  header.addEventListener('focusout', function (e) {
+    if (nav.classList.contains('is-open') && e.relatedTarget && !header.contains(e.relatedTarget)) setOpen(false);
+  });
+  matchMedia('(min-width: 900px)').addEventListener('change', function () { setOpen(false); });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) setOpen(false); });
+
+  // Header line once the page has moved
+  function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 4); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  // Full-screen artwork
+  var lightbox = doc.querySelector('.lightbox');
+  var zoom = doc.querySelector('.artwork-zoom');
+  if (lightbox && zoom && lightbox.showModal) {
+    zoom.addEventListener('click', function () { lightbox.showModal(); });
+    lightbox.addEventListener('click', function () { lightbox.close(); });
   }
 
-  // ----- Intro overlay -----
-  function initIntro() {
-    var overlay = $('#intro-overlay');
-    if (!overlay) return;
-
-    if (!body.hasAttribute('data-intro') || !shouldPlayIntro()) {
-      overlay.setAttribute('aria-hidden', 'true');
-      overlay.style.display = 'none';
-      return;
-    }
-
-    body.classList.add('is-intro');
-    overlay.setAttribute('aria-hidden', 'false');
-
-    // Dismiss on scroll, click, or after a duration
-    function dismiss() {
-      dismiss = function () {}; // run once
-      overlay.classList.add('is-gone');
-      body.classList.remove('is-intro');
-      markIntroSeen();
-      setTimeout(function () {
-        overlay.style.display = 'none';
-      }, 700);
-    }
-
-    var autoDelay = 3200;
-    setTimeout(dismiss, autoDelay);
-    doc.addEventListener('click', dismiss, { once: true, passive: true });
-    doc.addEventListener('keydown', function onKey(e) {
-      if (e.key === 'Escape' || e.key === ' ' || e.key === 'Enter') {
-        doc.removeEventListener('keydown', onKey);
-        dismiss();
+  // Share: the device share sheet where there is one, otherwise copy the link
+  var share = doc.querySelector('[data-share]');
+  if (share && (navigator.share || navigator.clipboard)) {
+    var status = doc.querySelector('.share-status');
+    share.hidden = false;
+    share.addEventListener('click', function () {
+      if (navigator.share) {
+        navigator.share({ title: doc.title, url: location.href }).catch(function () {});
+        return;
       }
-    });
-    doc.addEventListener('touchstart', dismiss, { once: true, passive: true });
-    doc.addEventListener('wheel', dismiss, { once: true, passive: true });
-  }
-
-  // ----- Mobile navigation -----
-  function initNav() {
-    var toggle = $('.nav-toggle');
-    var nav = $('#primary-nav');
-    if (!toggle || !nav) return;
-
-    function setOpen(open) {
-      toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
-      nav.classList.toggle('is-open', !!open);
-      toggle.setAttribute('aria-label', open ? 'Close navigation' : 'Open navigation');
-    }
-
-    toggle.addEventListener('click', function () {
-      var isOpen = toggle.getAttribute('aria-expanded') === 'true';
-      setOpen(!isOpen);
-    });
-
-    // Close after click on a link
-    $$('a', nav).forEach(function (a) {
-      a.addEventListener('click', function () { setOpen(false); });
-    });
-
-    // Close on escape
-    doc.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape') setOpen(false);
+      navigator.clipboard.writeText(location.href).then(
+        function () { status.textContent = 'Link copied'; },
+        function () { status.textContent = 'Copy the link from the address bar'; }
+      );
     });
   }
 
-  // ----- Header scrolled state -----
-  function initHeaderScroll() {
-    var header = $('.site-header');
-    if (!header) return;
-    var ticking = false;
-
-    function update() {
-      if (window.scrollY > 4) header.classList.add('is-scrolled');
-      else header.classList.remove('is-scrolled');
-      ticking = false;
-    }
-    window.addEventListener('scroll', function () {
-      if (!ticking) {
-        requestAnimationFrame(update);
-        ticking = true;
-      }
-    }, { passive: true });
-    update();
-  }
-
-  // ----- Smooth in-view reveal (tasteful, minimal) -----
-  function initReveal() {
-    if (typeof IntersectionObserver === 'undefined') return;
-    var targets = $$('.work-card, .project-card, .exhibition-item, .cv-block, .download-card, .section-head, .artwork-section, .project-section');
-    if (!targets.length) return;
-
-    targets.forEach(function (el) { el.style.opacity = '0'; el.style.transform = 'translateY(12px)'; el.style.transition = 'opacity .7s ease, transform .7s ease'; });
-
-    var io = new IntersectionObserver(function (entries) {
+  // Fade in items that start below the first screen
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          var el = entry.target;
-          el.style.opacity = '';
-          el.style.transform = '';
-          io.unobserve(el);
-        }
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
       });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-
-    targets.forEach(function (el) { io.observe(el); });
-  }
-
-  // ----- Boot -----
-  function boot() {
-    // Disable automatic scroll restoration so pages always start at top when navigated to
-    try {
-      if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
-    } catch (e) {}
-
-    initIntro();
-    initNav();
-    initHeaderScroll();
-    try { initReveal(); } catch (e) {}
-
-    // Ensure page starts at top on load unless navigating to a hash anchor
-    try {
-      if (!location.hash) window.scrollTo({ top: 0 });
-    } catch (e) {}
-  }
-
-  if (doc.readyState === 'loading') {
-    doc.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
+    }, { rootMargin: '0px 0px -5% 0px' });
+    doc.querySelectorAll('.work, .exhibition-item, .feature-grid, .cv-block').forEach(function (el) {
+      if (el.getBoundingClientRect().top < window.innerHeight) return;
+      el.classList.add('reveal');
+      observer.observe(el);
+    });
   }
 })();

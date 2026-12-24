@@ -17,21 +17,24 @@ abdullahi-ndagii/
 │   ├── cv/cv.json              # Education, workshops, residencies, awards, publications, collections…
 │   └── settings/site.json      # Site title, nav, base URL, downloads footer
 ├── templates/                  # Jinja2 templates — one per route plus print layouts
-│   ├── base.html               # Shared shell: header, footer, intro animation, nav
-│   ├── index.html              # Home: hero artwork, selected works, featured project, about, exhibitions
+│   ├── base.html               # Shared shell: header, footer, nav, search and sharing tags
+│   ├── _macros.html            # Shared pieces: artwork gallery, exhibition list, downloads
+│   ├── index.html              # Home: name and portrait, selected works, featured project, about, exhibitions
 │   ├── work.html, artwork.html, projects.html, project.html
-│   ├── about.html, exhibitions.html, cv.html, contact.html
+│   ├── about.html, exhibitions.html, cv.html, contact.html, 404.html
 │   ├── pdf_portfolio.html      # A3 print portfolio layout
 │   ├── pdf_cv.html             # A4 print CV layout
 │   └── pdf_project.html        # A3 print project PDF layout
 ├── src/
 │   ├── build.py                # Build script: validate → copy static → render HTML → PDFs
 │   ├── validate.py             # Content validator (required fields, refs, image existence)
+│   ├── images.py               # Web image sizes (WebP) and 1200×630 sharing cards
+│   ├── seo.py                  # Structured data for search engines (schema.org)
 │   ├── pdf_generator.py        # WeasyPrint-based PDF generator
 │   └── utils.py                # Shared helpers, paths, content loading
 ├── static/
 │   ├── css/styles.css          # Full design system (charcoal/ash/bone, editorial, gallery-like)
-│   ├── js/main.js              # Animated intro (social arrivals), nav toggle, scroll state, reveal
+│   ├── js/main.js              # Mobile menu, full-screen artwork, share button, reveal
 │   └── icons/*.svg
 ├── images/                     # All artwork/portrait/project images
 │   └── artist/, artworks/, projects/ (recommended convention)
@@ -81,7 +84,7 @@ pip install -r requirements.txt
 > **WeasyPrint system dependencies (Linux / macOS)**: WeasyPrint needs Pango / Cairo / GDK-Pixbuf.
 > On Ubuntu: `sudo apt-get install libpango-1.0-0 libpangocairo-1.0-0 libgdk-pixbuf-2.0-0 libffi-dev libcairo2`.
 > On macOS (Homebrew): `brew install pango cairo gdk-pixbuf libffi`.
-> On Windows, the pip wheel usually ships the DLLs automatically.
+> On Windows, WeasyPrint needs Pango installed separately. Without it the build still works, but the PDFs are plain text.
 
 ### 3. Build (the only required command)
 ```bash
@@ -126,7 +129,7 @@ Full non-technical walkthrough: see [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE
 | Path                | Purpose                                           |
 |---------------------|---------------------------------------------------|
 | `/`                 | Home (editorial: hero, statement, works, project) |
-| `/work.html`        | All works — projects + individual works grid      |
+| `/work.html`        | All works, then the list of projects              |
 | `/work/<slug>.html` | Single artwork page + prev/next + related         |
 | `/projects.html`    | Bodies of work list                               |
 | `/projects/<slug>.html` | Single project: statements, context, gallery |
@@ -134,6 +137,7 @@ Full non-technical walkthrough: see [`docs/CONTENT_GUIDE.md`](docs/CONTENT_GUIDE
 | `/exhibitions.html` | Full exhibition list                              |
 | `/cv.html`          | CV web view + CV PDF download                     |
 | `/contact.html`     | Email, phone, socials, downloads                  |
+| `/404.html`         | Shown for any address that does not exist         |
 | `/admin/`           | Redirects to the Pages CMS dashboard              |
 
 PDFs are generated into `public/pdfs/`:
@@ -177,7 +181,7 @@ PDFs are generated from **dedicated print templates** (not HTML screenshots), wi
 - Artwork-first layout with captions kept on the same page as images.
 - Consistent visual identity (same serif/sans pairing, charcoal/bone palette).
 
-If WeasyPrint is unavailable (missing system deps), `pdf_generator.py` falls back to writing the rendered HTML alongside the PDFs so you can open/print manually or run inside CI where the deps are present.
+If WeasyPrint is unavailable (missing system deps), `pdf_generator.py` falls back to plain-text PDFs without images. The published site is built in GitHub Actions, where the full versions are made.
 
 Walkthrough: [`docs/PDF_GUIDE.md`](docs/PDF_GUIDE.md).
 
@@ -186,11 +190,22 @@ Walkthrough: [`docs/PDF_GUIDE.md`](docs/PDF_GUIDE.md).
 ## Accessibility & performance targets
 
 - Semantic HTML5 landmarks, visible focus rings, skip-link.
-- Alt text is loaded from artwork descriptions; portraits & project images have required `alt` rendering.
-- Reduced-motion queries fully disable the intro animation and reveal effects.
-- Mobile nav toggle with `aria-expanded`, `aria-controls`, closes on link click.
-- Responsive typography (clamp() on all sizes) — scales from mobile → 4K.
-- Lazy loading on non-hero images, `decoding="async"`, no heavy JS framework.
+- Alt text is built from each artwork's title, year, medium and artist.
+- Reduced-motion settings turn off the intro and reveal effects. The intro plays once per visit, on the home page only.
+- Body text is 16px (`1rem`), so it follows the visitor's own browser text size.
+- Layouts adapt from 320px phones to large desktop screens; the main breakpoints are 600px and 900px.
+- Images are published as WebP in up to five widths, and the browser downloads only the size it needs.
+
+---
+
+## Search and sharing
+
+The build creates these from the content, with nothing to fill in:
+- A page title, description, canonical address and structured data on every page.
+- A 1200×630 sharing card for every page, used by WhatsApp, Facebook, X, LinkedIn and others.
+- `sitemap.xml` (with images and last-changed dates), `robots.txt` and `site.webmanifest`.
+
+All of them use `base_url` in `content/settings/site.json`. See [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md#search-engines) for the one-time Google Search Console step.
 
 ---
 
@@ -200,9 +215,10 @@ Walkthrough: [`docs/PDF_GUIDE.md`](docs/PDF_GUIDE.md).
 - Recommended sizes:
   - **Artwork**: longest edge **2400 px** (good for A3 prints and retina screens). File size: ≤ 2 MB after compression.
   - **Thumbnail**: not strictly required; the CMS can fall back to the main image.
-  - **Project hero/cover**: 16:9, longest edge ≥ **1920 px**.
+  - **Project cover**: any proportions, longest edge ≥ **1920 px**.
   - **Portrait**: 4:5, ≥ 1200 px tall.
-- Preserve original proportions — templates use `object-fit: contain` for single-artwork display and `cover` for grid thumbs (with generous safe aspect ratios so crops are minimal).
+- Preserve original proportions. The galleries show each photo whole, except very tall or very wide ones, which are trimmed slightly.
+- The files in `images/` are the originals. The build publishes resized copies, never the originals.
 - Do NOT crop artwork images unless it is purely to remove a gallery mat or white edge.
 
 ---

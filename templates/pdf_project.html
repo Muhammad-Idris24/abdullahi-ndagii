@@ -23,20 +23,20 @@
   .cover .proj-sub { font-family: 'Cormorant Garamond', serif; font-size: 17pt; color: #4a4643; font-style: italic; }
   .cover-foot { display: flex; justify-content: space-between; font-size: 9pt; color: #8a8580; border-top: 0.4pt solid #d9d3cb; padding-top: 8pt; }
   .section { page-break-before: always; padding-top: 2mm; }
-  .prose { font-size: 11pt; line-height: 1.75; max-width: 165mm; }
+  .prose { font-size: 12.5pt; line-height: 1.75; max-width: 165mm; }
   .prose p { margin: 0 0 10pt; }
   .quote { font-family: 'Cormorant Garamond', serif; font-style: italic; font-size: 14pt; line-height: 1.55; padding-left: 14pt; border-left: 0.8pt solid #1a1917; margin: 6pt 0 12pt; }
   .artwork { page-break-before: always; }
-  .artwork-img { width: 100%; max-height: 200mm; display: flex; align-items: center; justify-content: center; margin: 0 0 10mm; page-break-inside: avoid; }
-  .artwork-img img { max-width: 100%; max-height: 200mm; object-fit: contain; }
+  .artwork-img { width: 100%; text-align: center; margin: 0 0 10mm; page-break-inside: avoid; }
+  .artwork-img img { max-width: 257mm; max-height: 270mm; }
   .artwork-cap { border-top: 0.4pt solid #d9d3cb; padding-top: 6pt; font-size: 10pt; }
-  .artwork-cap .t { font-family: 'Cormorant Garamond', serif; font-size: 20pt; margin: 0 0 2pt; }
-  .artwork-cap .m { font-size: 9.5pt; color: #4a4643; }
-  .artwork-cap .d { margin-top: 6pt; line-height: 1.6; }
+  .artwork-cap .t { font-family: 'Cormorant Garamond', serif; font-size: 26pt; margin: 0 0 2pt; }
+  .artwork-cap .m { font-size: 12pt; color: #4a4643; }
+  .artwork-cap .d { margin-top: 8pt; font-size: 12pt; line-height: 1.6; max-width: 200mm; }
   .rule { border-top: 0.4pt solid #d9d3cb; margin: 10mm 0; }
-  .featured-img { width: 100%; max-height: 180mm; display: flex; align-items: center; justify-content: center; margin: 10mm 0; page-break-inside: avoid; }
-  .featured-img img { max-width: 100%; max-height: 180mm; }
-  .page-foot { position: fixed; bottom: 10mm; left: 0; right: 0; font-size: 8pt; color: #8a8580; display: flex; justify-content: space-between; border-top: 0.3pt solid #e7e1d9; padding-top: 3mm; }
+  .featured-img { width: 100%; margin: 10mm 0; page-break-inside: avoid; }
+  .featured-img img { max-width: 257mm; max-height: 195mm; }
+  .page-foot { position: fixed; bottom: -12mm; left: 0; right: 0; font-size: 8pt; color: #8a8580; display: flex; justify-content: space-between; border-top: 0.3pt solid #e7e1d9; padding-top: 3mm; }
 </style>
 </head>
 <body>
@@ -51,7 +51,7 @@
       <div class="prose">{{ project.summary }}</div>
       {% if project.featured_image %}
         <div class="featured-img">
-          <img src="{{ (ROOT.as_uri() + '/' + project.featured_image) if project.featured_image.startswith('images/') else project.featured_image }}" alt="{{ project.title }}">
+          <img src="{{ print_src(project.featured_image) }}" alt="{{ project.title }}">
         </div>
       {% endif %}
     </div>
@@ -91,7 +91,7 @@
       <h2>Images</h2>
       {% for img in project.project_images %}
         <figure style="page-break-inside: avoid; margin: 0 0 12mm;">
-          <img src="{{ (ROOT.as_uri() + '/' + (img.src if img.src is defined else img)) }}" style="max-width:100%; max-height: 190mm;" alt="">
+          <img src="{{ print_src(img.src if img.src is defined else img) }}" style="max-width:100%; max-height: 190mm;" alt="">
           {% if img.caption is defined %}<figcaption class="muted" style="margin-top: 4pt; font-size: 9.5pt;">{{ img.caption }}</figcaption>{% endif %}
         </figure>
       {% endfor %}
@@ -102,7 +102,7 @@
     {% for art in project.artworks_objects %}
       <section class="artwork">
         <div class="artwork-img">
-          <img src="{{ (ROOT.as_uri() + '/' + art.image) if art.image.startswith('images/') else art.image }}" alt="{{ art.title }}">
+          <img src="{{ print_src(art.image) }}" alt="{{ art.title }}">
         </div>
         <div class="artwork-cap">
           <div class="t">{{ art.title }}</div>

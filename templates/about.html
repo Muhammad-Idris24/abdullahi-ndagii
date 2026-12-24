@@ -1,70 +1,43 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 {% block content %}
 
-<section class="page-hero page-hero--about">
-  <div class="container">
-    <div class="section-eyebrow">About</div>
-    <h1 class="page-title">Biography &amp; Artist Statement</h1>
+<section class="container about-grid">
+  <h1 class="page-title">About the artist</h1>
+  {% if artist.portrait %}
+  <figure class="about-portrait">
+    {{ img(artist.portrait, 'Portrait of ' ~ artist.full_name, root, '(max-width: 899px) 92vw, 38vw', eager=true) }}
+    <figcaption>{{ artist.full_name }}, {{ artist.location }}</figcaption>
+  </figure>
+  {% endif %}
+  <div class="about-copy">
+    <section>
+      <h2 class="about-heading">Biography</h2>
+      <div class="prose">{{ ui.prose(artist.biography) }}</div>
+    </section>
+    <section>
+      <h2 class="about-heading">Artist statement</h2>
+      <div class="prose">{{ ui.prose(artist.artist_statement) }}</div>
+    </section>
+    {% if artist.practice %}
+    <section>
+      <h2 class="about-heading">Practice</h2>
+      <p class="body-copy">{{ artist.practice }}</p>
+    </section>
+    {% endif %}
+    {% if artist.areas_of_enquiry %}
+    <section>
+      <h2 class="about-heading">Areas of enquiry</h2>
+      <ul class="enquiry-list">
+        {% for a in artist.areas_of_enquiry %}<li>{{ a }}</li>{% endfor %}
+      </ul>
+    </section>
+    {% endif %}
   </div>
 </section>
 
-<section class="section about-layout">
-  <div class="container about-grid">
-    <figure class="about-portrait">
-      {% if artist.portrait %}
-        <img src="{{ artist.portrait }}" alt="Portrait of {{ artist.full_name }}" loading="eager" decoding="async">
-      {% endif %}
-      <figcaption>
-        <strong>{{ artist.full_name }}</strong><br>
-        {{ artist.professional_title }} · {{ artist.location }}
-      </figcaption>
-    </figure>
-
-    <div class="about-copy">
-      <section class="about-section">
-        <h2 class="about-h">Biography</h2>
-        <div class="prose">{{ artist.biography | nl2br | safe }}</div>
-      </section>
-
-      <section class="about-section">
-        <h2 class="about-h">Artist Statement</h2>
-        <blockquote class="statement-blockquote">{{ artist.artist_statement | nl2br | safe }}</blockquote>
-      </section>
-
-      {% if artist.practice %}
-        <section class="about-section">
-          <h2 class="about-h">Practice</h2>
-          <p class="about-practice">{{ artist.practice }}</p>
-        </section>
-      {% endif %}
-
-      {% if artist.areas_of_enquiry %}
-        <section class="about-section">
-          <h2 class="about-h">Areas of Enquiry</h2>
-          <ul class="enquiry-list">
-            {% for a in artist.areas_of_enquiry %}
-              <li><span>{{ a }}</span></li>
-            {% endfor %}
-          </ul>
-        </section>
-      {% endif %}
-    </div>
-  </div>
-</section>
-
-<section class="section section-cv-downloads">
-  <div class="container downloads-grid">
-    <a class="download-card" href="pdfs/abdullahi-ndagi-adamu-portfolio.pdf" download>
-      <div class="download-kicker">Portfolio</div>
-      <div class="download-title">Artist Portfolio PDF</div>
-      <div class="download-cta">Download ↓</div>
-    </a>
-    <a class="download-card" href="pdfs/abdullahi-ndagi-adamu-cv.pdf" download>
-      <div class="download-kicker">CV</div>
-      <div class="download-title">Artist CV PDF</div>
-      <div class="download-cta">Download ↓</div>
-    </a>
-  </div>
+<section class="section section--bone">
+  <div class="container">{{ ui.downloads(root) }}</div>
 </section>
 
 {% endblock %}

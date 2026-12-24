@@ -11,11 +11,13 @@ Uses WeasyPrint for high-quality print output.
 from __future__ import annotations
 
 import sys
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 
+import images
 from utils import (
     CONTENT_DIR,
     PUBLIC_DIR,
@@ -62,6 +64,8 @@ def _jinja_env() -> Environment:
     )
     env.filters["nl2br"] = _nl2br
     env.filters["date_display"] = _date_display
+    env.globals["print_src"] = images.print_src
+    env.globals["current_year"] = datetime.now(tz=UTC).year
     return env
 
 
@@ -77,7 +81,7 @@ def _collect_context() -> dict[str, Any]:
         key=lambda p: (p.get("order", 999),),
     )
     exhibitions = sorted(
-        load_all_json(CONTENT_DIR / "exhibitions"),
+        [e for e in load_all_json(CONTENT_DIR / "exhibitions") if e.get("published", True)],
         key=lambda e: (e.get("order", 999),),
     )
     cv = load_json(CONTENT_DIR / "cv" / "cv.json")

@@ -1,47 +1,29 @@
 {% extends "base.html" %}
 {% block content %}
 
-<section class="page-hero page-hero--projects">
+<header class="page-hero">
   <div class="container">
-    <div class="page-hero-grid">
-      <div>
-        <div class="section-eyebrow">Bodies of Work</div>
-        <h1 class="page-title">Projects</h1>
-        <p class="page-lede">Long-form projects and series, each gathering paintings, notes, and context into a single body of work.</p>
-      </div>
-      <div class="page-hero-count">
-        <div class="count-number">{{ projects | length }}</div>
-        <div class="count-label">Project{% if projects|length != 1 %}s{% endif %}</div>
-      </div>
-    </div>
+    <h1 class="page-title">Projects</h1>
+    <p class="page-lede">Long-form projects and series, each gathering paintings, notes, and context into a single body of work.</p>
   </div>
-</section>
+</header>
 
-<section class="section section-projects-index">
+<section class="section">
   <div class="container projects-list">
     {% for proj in projects %}
-      <article class="project-card">
-        <a href="projects/{{ proj.slug }}.html" class="project-card-link">
-          <div class="project-card-media">
-            {% if proj.featured_image %}
-              <img src="{{ proj.featured_image }}" alt="{{ proj.title }} — cover image" loading="lazy" decoding="async">
-            {% endif %}
-          </div>
-          <div class="project-card-body">
-            <div class="section-eyebrow">{{ proj.year }}</div>
-            <h2 class="project-card-title">{{ proj.title }}</h2>
-            {% if proj.subtitle %}
-              <p class="project-card-sub">{{ proj.subtitle }}</p>
-            {% endif %}
-            <p class="project-card-summary">{{ proj.summary }}</p>
-            <div class="project-card-foot">
-              <span>Read project →</span>
-              {% if proj.artworks_objects %}
-                <span class="project-card-count">{{ proj.artworks_objects | length }} work{% if proj.artworks_objects|length != 1 %}s{% endif %}</span>
-              {% endif %}
-            </div>
-          </div>
+      <article class="feature-grid">
+        {% if proj.featured_image %}
+        <a class="feature-media" href="projects/{{ proj.slug }}.html" tabindex="-1" aria-hidden="true">
+          {{ img(proj.featured_image, '', root, '(max-width: 899px) 92vw, 46vw', eager=loop.first) }}
         </a>
+        {% endif %}
+        <div>
+          <p class="eyebrow">{{ proj.year }}{% if proj.artworks_objects %} · {{ proj.artworks_objects | length }} work{{ 's' if proj.artworks_objects | length != 1 }}{% endif %}</p>
+          <h2 class="section-title">{{ proj.title }}</h2>
+          {% if proj.subtitle %}<p class="subtitle">{{ proj.subtitle }}</p>{% endif %}
+          <p class="body-copy">{{ proj.summary }}</p>
+          <div class="actions"><a class="btn" href="projects/{{ proj.slug }}.html">View {{ proj.title }}</a></div>
+        </div>
       </article>
     {% endfor %}
   </div>

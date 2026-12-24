@@ -31,8 +31,9 @@ Every push to `main`, or manual run via the Actions tab:
    - **Fails the build** if any of the above are broken — the site never deploys half-broken content.
 6. **Build site** via `src/build.py` → `public/` with:
    - All HTML routes (home, work, artwork pages, projects, about, exhibitions, CV, contact)
-   - `sitemap.xml` + `robots.txt`
-   - Copied static assets and images
+   - `sitemap.xml`, `robots.txt`, web manifest and `404.html`
+   - Resized WebP images and a sharing card for each page (the originals in `images/` are not published)
+   - Copied static assets
    - `/admin/` redirect to Pages CMS
 7. **Generate PDFs** (inside build step) → `public/pdfs/`:
    - Full portfolio PDF (A3)
@@ -100,6 +101,25 @@ Using `abdullahi-ndagi-adamu.com` or similar?
 
 4. Tick **Enforce HTTPS** after the certificate provisions (usually within a few minutes).
 5. Update `content/settings/site.json` → `base_url` to the new canonical URL, and commit.
+
+---
+
+## Search engines
+
+One-time setup, so Google finds every page:
+
+1. Open [Google Search Console](https://search.google.com/search-console) and add the site address as a **URL prefix** property.
+2. Verify it, then open **Sitemaps** and submit `sitemap.xml`.
+
+Search engines read `robots.txt` only at the root of a domain. While the site lives at `username.github.io/abdullahi-ndagii`, its own `robots.txt` is not read. Either submit the sitemap as above, or add this line to the `robots.txt` in the `username.github.io` repository:
+
+```
+Sitemap: https://muhammad-idris24.github.io/abdullahi-ndagii/sitemap.xml
+```
+
+With a custom domain, the site's own `robots.txt` is used and nothing else is needed.
+
+To check a sharing card, paste a page address into the [Facebook Sharing Debugger](https://developers.facebook.com/tools/debug/).
 
 ---
 
