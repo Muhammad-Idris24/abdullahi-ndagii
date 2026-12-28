@@ -1,8 +1,4 @@
 {
-  "site_title": "Abdullahi Ndagii | Nigerian Visual Artist",
-  "site_description": "Discover Abdullahi Ndagii, Nigerian visual artist Abdullahi Ndagi Adamu, whose paintings explore memory, cultural identity, Kupa heritage, and life along the River Niger.",
-  "base_url": "https://Muhammad-Idris24.github.io/abdullahi-ndagii",
-  "default_share_image": "images/artworks/timeless.jpeg",
   "language": "en",
   "theme": {
     "primary": "#1a1917",
@@ -11,16 +7,44 @@
     "warm_white": "#faf8f5",
     "border": "#d9d3cb"
   },
+  "site_title": "Abdullahi Ndagii | Nigerian Visual Artist",
+  "site_description": "Discover Abdullahi Ndagii, Nigerian visual artist Abdullahi Ndagi Adamu, whose paintings explore memory, cultural identity, Kupa heritage, and life along the River Niger.",
+  "base_url": "https://elev8.github.io/abdullahi-ndagii",
+  "default_share_image": "images/artworks/timeless.jpeg",
   "navigation": [
-    {"label": "Work", "path": "work.html"},
-    {"label": "Projects", "path": "projects.html"},
-    {"label": "About", "path": "about.html"},
-    {"label": "Exhibitions", "path": "exhibitions.html"},
-    {"label": "CV", "path": "cv.html"},
-    {"label": "Contact", "path": "contact.html"}
+    {
+      "label": "Work",
+      "path": "work.html"
+    },
+    {
+      "label": "Projects",
+      "path": "projects.html"
+    },
+    {
+      "label": "About",
+      "path": "about.html"
+    },
+    {
+      "label": "Exhibitions",
+      "path": "exhibitions.html"
+    },
+    {
+      "label": "CV",
+      "path": "cv.html"
+    },
+    {
+      "label": "Contact",
+      "path": "contact.html"
+    }
   ],
   "footer_downloads": [
-    {"label": "Artist Portfolio PDF", "path": "pdfs/abdullahi-ndagi-adamu-portfolio.pdf"},
-    {"label": "Artist CV PDF", "path": "pdfs/abdullahi-ndagi-adamu-cv.pdf"}
+    {
+      "label": "Artist Portfolio PDF",
+      "path": "pdfs/abdullahi-ndagi-adamu-portfolio.pdf"
+    },
+    {
+      "label": "Artist CV PDF",
+      "path": "pdfs/abdullahi-ndagi-adamu-cv.pdf"
+    }
   ]
 }
