@@ -1,0 +1,18 @@
+{
+  "title": "KAFART",
+  "slug": "kafart6",
+  "type": "Group Exhibition",
+  "start_date": "2026-11-19",
+  "end_date": "2026-11-22",
+  "year": 2026,
+  "city": "Kaduna",
+  "country": "Nigeria",
+  "role": "Selected Artist",
+  "artworks_presented": [
+    "what-passes-through-us",
+    "a-queens-gift"
+  ],
+  "description": "WHAT WE CARRY is a body of work inspired by a quiet cultural practice within my Kupa heritage: the sharing of dry fish as a gesture of respect, appreciation and acceptance.",
+  "order": 99,
+  "published": true
+}
