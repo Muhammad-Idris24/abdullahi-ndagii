@@ -1,20 +1,20 @@
 {
-  "slug": "witness-series",
   "title": "Witnessed Series",
+  "slug": "witness-series",
   "subtitle": "Observation, memory, place, and the traces left by what we encounter.",
   "year": "2024 — Present",
-  "summary": "A body of work exploring observation, memory, place, experience, and the traces left by what we encounter.",
-  "project_statement": "",
-  "cultural_context": "",
+  "summary": "exploring the relationship between people and their environment. Inspired by my experiences growing up in Lokoja, Kogi State, the project reflects on water, land, environmental changes and the realities of living around the River Niger and River Benue.",
+  "project_statement": "Through these paintings, I explore how our surroundings shape our lives, memories and experiences. The works reflect on flooding, survival, movement and the relationship between people and nature. WITNESS is a personal artistic response to the environment and the stories it holds.",
+  "cultural_context": "Rooted in Lokoja, a city known for the meeting of the River Niger and River Benue, the project draws inspiration from the region's riverine environment, landscapes and communities. It reflects on the importance of these natural surroundings to everyday life, culture and survival.",
   "artist_statement": "",
   "artworks": [
     "still-we-move",
-    "the-crossing",
+    "on-the-way",
     "when-the-river-came",
-    "on-the-way"
+    "the-crossing"
   ],
-  "project_images": [],
   "featured_image": "images/artworks/witnessed-series/witness-series-image.jpeg",
+  "project_images": [],
   "order": 1,
   "published": true
 }
