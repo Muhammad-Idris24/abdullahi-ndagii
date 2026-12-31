@@ -1,6 +1,6 @@
 {
-  "slug": "confronting-climate-immobilities",
   "title": "Confronting Climate (Im)Mobilities: A Creative Anthology on Climate Mobility",
+  "slug": "confronting-climate-immobilities",
   "presenting_organization": "",
   "type": "Anthology / Selected Publication",
   "start_date": "2026-06-01",
@@ -9,7 +9,9 @@
   "city": "Berlin",
   "country": "Germany",
   "role": "Selected Artist / Artwork Selected for Anthology Inclusion",
-  "artworks_presented": [],
+  "artworks_presented": [
+    "when-the-water-came-lokoja-2022"
+  ],
   "description": "",
   "order": 1,
   "published": true
