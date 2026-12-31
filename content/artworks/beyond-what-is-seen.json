@@ -10,7 +10,8 @@
   "series": "What We Carry",
   "project": "what-we-carry",
   "availability": "available",
-  "featured": false,
-  "order": 99,
+  "tags": [],
+  "featured": true,
+  "order": 6,
   "published": true
 }
