@@ -12,7 +12,7 @@
   "availability": "available",
   "price_usd": 750,
   "tags": [],
-  "featured": false,
-  "order": 99,
+  "featured": true,
+  "order": 2,
   "published": true
 }
