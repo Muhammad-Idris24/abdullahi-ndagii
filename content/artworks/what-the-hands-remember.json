@@ -17,7 +17,7 @@
     "Food",
     "Kind Gesture"
   ],
-  "featured": false,
-  "order": 99,
+  "featured": true,
+  "order": 5,
   "published": true
 }
